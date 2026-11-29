@@ -205,7 +205,7 @@ async function writeExportData(exportData: IPatternListExportData) {
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const fileName = `pattern-lists-${timestamp}.json`;
   const file = new File(Paths.document, fileName);
-  file.write(JSON.stringify(exportData, null, 2));
+  await file.write(JSON.stringify(exportData, null, 2));
   return file.uri;
 }
 
