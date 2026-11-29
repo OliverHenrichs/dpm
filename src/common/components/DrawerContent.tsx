@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { ListRow } from "@/src/common/ui";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { router, usePathname } from "expo-router";
@@ -54,7 +55,7 @@ export default function DrawerContent({
   const { activeList, setActiveList } = useActivePatternList();
   const [lists, setLists] = useState<IPatternList[]>([]);
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const [viewportHeight, setViewportHeight] = useState(0);
   // Where each list's row sits in the scroll view, by list id.
   const rowLayouts = useRef(new Map<string, RowLayout>());
