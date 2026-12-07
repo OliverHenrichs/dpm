@@ -24,10 +24,20 @@ const ACCEPTED = {
   // never in the app bundle; none of them pass an AbortSignal, which is what
   // the bypass needs. The fix is glob 14, a major the Expo packages don't allow.
   "GHSA-3g3m-2fjr-6pw4": { name: "glob", until: "2027-01-15" },
+  // Same glob@7/10/13 parents (plus test-exclude@6 -> glob@7). Both are about
+  // `ignore` patterns (brace expansion limit, absolute ignores under a braced
+  // cwd); our tooling passes fixed patterns from our own config. The fix is
+  // glob 14.0.6+, a major these parents don't allow. Added 2026-12-07.
+  "GHSA-qxr8-q827-836c": { name: "glob", until: "2027-01-15" },
+  "GHSA-c6wh-w8c3-cv3g": { name: "glob", until: "2027-01-15" },
   // eslint, glob, @expo/fingerprint, test-exclude -> minimatch@3/9/10. Dev and
   // build tooling only, matching our own patterns, never in the app bundle.
   // The fix is minimatch 11, a major none of these parents allow.
   "GHSA-g3hv-75wg-m249": { name: "minimatch", until: "2027-01-15" },
+  // minimatch.escape() mismatch, same minimatch@9/10 parents
+  // (@typescript-eslint/typescript-estree, @expo/fingerprint, glob@10/13).
+  // Tooling only; the fix is minimatch 11.0.8+, a major. Added 2026-12-07.
+  "GHSA-c859-jr93-m5j4": { name: "minimatch", until: "2027-01-15" },
 };
 
 const WARN_DAYS = 7;
