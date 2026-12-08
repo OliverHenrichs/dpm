@@ -17,10 +17,18 @@ const ACCEPTED = {
   // never in the app bundle; none of them pass an AbortSignal, which is what
   // the bypass needs. The fix is glob 14, a major the Expo packages don't allow.
   "GHSA-3g3m-2fjr-6pw4": { name: "glob", until: "2027-01-15" },
+  // Same parents and reasoning as above: glob@7/10/13 need glob 14, a major
+  // these tools don't allow. Both are patterns/ignore options we never feed
+  // untrusted input. Reviewed 2026-12-07.
+  "GHSA-qxr8-q827-836c": { name: "glob", until: "2027-01-15" },
+  "GHSA-c6wh-w8c3-cv3g": { name: "glob", until: "2027-01-15" },
   // eslint, glob, @expo/fingerprint, test-exclude -> minimatch@3/9/10. Dev and
   // build tooling only, matching our own patterns, never in the app bundle.
   // The fix is minimatch 11, a major none of these parents allow.
   "GHSA-g3hv-75wg-m249": { name: "minimatch", until: "2027-01-15" },
+  // minimatch.escape() output mismatch; same parents, fix is minimatch 11.0.8+
+  // (a major). We never use escape(). Reviewed 2026-12-07.
+  "GHSA-c859-jr93-m5j4": { name: "minimatch", until: "2027-01-15" },
 };
 
 const WARN_DAYS = 7;
