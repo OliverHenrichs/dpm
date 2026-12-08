@@ -40,7 +40,7 @@ export default function ListTabsLayout() {
           options={{
             title: t(tab.titleKey),
             tabBarIcon: ({ color, size }) => (
-              <Icon name={tab.icon} color={color} size={size} />
+              <Icon name={tab.icon} color={color as string} size={size} />
             ),
           }}
         />

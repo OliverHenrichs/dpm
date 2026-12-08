@@ -5,7 +5,7 @@ import {
   FlatList,
   LayoutChangeEvent,
   View,
-  ViewToken,
+  ListViewToken,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -75,7 +75,11 @@ export default function ReelsScreen() {
   };
 
   const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken<Reel>[] }) => {
+    ({
+      viewableItems,
+    }: {
+      viewableItems: (ListViewToken & { item: Reel })[];
+    }) => {
       if (viewableItems[0]) setActiveKey(viewableItems[0].key);
     },
     [],
