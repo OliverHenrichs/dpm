@@ -10,15 +10,8 @@
 const fs = require("fs");
 
 const ACCEPTED = {
-  // All four are extended to 2027-01-15 to cover the Expo SDK 58 upgrade, which
-  // should clear decode-uri-component (expo-router 58 drops query-string) and
-  // most of glob/minimatch. Remove each entry the upgrade clears.
-  // expo-router -> query-string@7 -> decode-uri-component@0.2. The fixes
-  // (0.4.3, 0.5.1) are ESM-only and cannot be forced under a CJS parent; waits
-  // for expo-router upstream. Both are slow-decoding DoS on crafted URLs, at
-  // worst a hang of the app on the phone that opens such a link.
-  "GHSA-vcc3-ghjq-m6fr": { name: "decode-uri-component", until: "2027-01-15" },
-  "GHSA-qr28-fpjm-wq7f": { name: "decode-uri-component", until: "2027-01-15" },
+  // Extended to 2027-01-15 for the SDK 58 upgrade, which cleared
+  // decode-uri-component. Re-check both after eslint 10.
   // @expo/config, @expo/config-plugins, @expo/fingerprint, @expo/metro-config,
   // @jest/reporters, test-exclude -> glob@10/13. Dev and build tooling only,
   // never in the app bundle; none of them pass an AbortSignal, which is what

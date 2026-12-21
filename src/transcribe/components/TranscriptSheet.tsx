@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, ScrollView, View } from "react-native";
+import { Modal, View } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { useEventListener } from "expo";
@@ -138,7 +139,7 @@ const TranscriptContent: React.FC<Props & { target: TranscriptTarget }> = ({
 
   // Keep the line being said in view, unless the user scrolled the transcript a moment ago:
   // following playback then would pull the text out from under their finger.
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const lineLayout = useRef(new Map<number, { y: number; height: number }>());
   const viewport = useRef({ y: 0, height: 0, contentHeight: 0 });
   const manualUntil = useRef(0);

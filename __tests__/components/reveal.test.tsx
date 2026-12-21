@@ -1,5 +1,10 @@
 import React, { useRef } from "react";
-import { Keyboard, ScrollView, TextInput, View } from "react-native";
+import { Keyboard, ScrollView, View } from "react-native";
+import type {
+  ScrollViewInstance,
+  TextInputInstance,
+  ViewInstance,
+} from "react-native";
 import RevealScrollView from "@/src/common/components/RevealScrollView";
 import ModalOverlay from "@/src/common/components/ModalOverlay";
 import BottomSheet from "@/src/common/components/BottomSheet";
@@ -12,7 +17,7 @@ import {
 } from "@/utils/renderWithProviders";
 
 /** Host views have no layout under Jest: the target reports it sits 400 below the content's top. */
-function placeAt400(node: View | null) {
+function placeAt400(node: ViewInstance | null) {
   if (node)
     (node as unknown as { measureLayout: unknown }).measureLayout = (
       _relative: unknown,
@@ -22,7 +27,7 @@ function placeAt400(node: View | null) {
 
 /** A search with results below it, kept in view together, as the pattern pickers do. */
 function LowField() {
-  const ref = useRef<View>(null);
+  const ref = useRef<ViewInstance>(null);
   return (
     <View
       ref={(node) => {
@@ -137,7 +142,7 @@ describe("RevealScrollView", () => {
   });
 
   it("forwards its ref to the scroller", () => {
-    const ref = React.createRef<ScrollView>();
+    const ref = React.createRef<ScrollViewInstance>();
     renderWithProviders(
       <RevealScrollView ref={ref}>
         <View />
@@ -161,7 +166,7 @@ describe("RevealTextInput", () => {
   it("still calls its own focus and blur handlers, and forwards its ref", () => {
     const onFocus = jest.fn();
     const onBlur = jest.fn();
-    const ref = React.createRef<TextInput>();
+    const ref = React.createRef<TextInputInstance>();
     renderWithProviders(
       <RevealTextInput
         ref={ref}

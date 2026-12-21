@@ -3,7 +3,7 @@ import type {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  ScrollView,
+  ScrollViewInstance,
 } from "react-native";
 import {
   followScrollTarget,
@@ -18,7 +18,7 @@ type Span = { y: number; height: number };
  * not for a few seconds after the user scrolled it themselves.
  */
 export function useFollowStep(
-  scrollRef: RefObject<ScrollView | null>,
+  scrollRef: RefObject<ScrollViewInstance | null>,
   current: number,
   playing: boolean,
 ) {
