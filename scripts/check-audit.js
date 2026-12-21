@@ -36,11 +36,11 @@ const ACCEPTED = {
   // minimatch.escape() output mismatch; same parents, fix is minimatch 11.0.8+
   // (a major). We never use escape(). Reviewed 2026-12-07.
   "GHSA-c859-jr93-m5j4": { name: "minimatch", until: "2027-01-15" },
-  // react-native-svg -> css-select@5 -> css-what@6. The fixes are css-what
-  // 8.1.0, a major that is ESM-only and that css-select 5 (CJS, ^6.1.0) does
-  // not allow; react-native-svg's latest (15.16.2) still depends on css-select
-  // 5. css-what only parses selectors from SVG <style> blocks (SvgCss/SvgXml),
-  // which the app never uses: our SVGs are built in code. Reviewed 2026-12-14.
+  // react-native-svg -> css-select@5 -> css-what@6. Only reached by react-native-svg's
+  // SvgXml/SvgCss/SvgUri CSS parsing, which the app never calls (it draws SVG
+  // from components only, no untrusted selectors). The fix is css-what 8.1, a
+  // major that is ESM-only and that css-select 5 does not allow, so an override
+  // risks breaking the bundle. Reviewed 2026-12-14.
   "GHSA-4x64-245j-54h4": { name: "css-what", until: "2027-01-15" },
   "GHSA-2xp8-p559-r942": { name: "css-what", until: "2027-01-15" },
   "GHSA-9j36-46c5-8qff": { name: "css-what", until: "2027-01-15" },
