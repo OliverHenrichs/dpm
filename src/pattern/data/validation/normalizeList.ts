@@ -23,6 +23,7 @@ import {
 } from "@/src/pattern/sequences/sequences";
 import {
   IModifier,
+  IFigureNote,
   IPattern,
   IPatternModifierRef,
   ISequence,
@@ -34,7 +35,14 @@ import {
   IVariantOverrides,
   ModifierPosition,
 } from "@/src/pattern/types/IPatternList";
-import { PatternType } from "@/src/pattern/types/PatternType";
+import { generateUUID, PatternType } from "@/src/pattern/types/PatternType";
+import {
+  cleanAlsoCalled,
+  isKeepableNote,
+  MAX_NOTE_TEXT,
+  MAX_NOTE_VIDEOS,
+  MAX_NOTES,
+} from "@/src/pattern/notes/notes";
 import { IPatternLevel, MAX_LEVELS } from "@/src/pattern/types/PatternLevel";
 import { PatternListWithPatterns } from "@/src/pattern/data/types/IExportData";
 import {
@@ -416,6 +424,14 @@ function normalizePatterns(
           label,
           warnings,
         ),
+        ...optional(
+          "alsoCalled",
+          cleanAlsoCalled(
+            Array.isArray(entry.alsoCalled) ? entry.alsoCalled : undefined,
+            asString(entry.name, ""),
+          ),
+        ),
+        ...optional("notes", normalizeNotes(entry.notes, label, warnings)),
       }),
     );
   }
@@ -438,6 +454,52 @@ function normalizePatterns(
       ? pattern
       : { ...pattern, prerequisites: kept };
   });
+}
+
+/** `{ [key]: value }` when there is a value, else nothing, so the key is absent. */
+const optional = <K extends string, V>(key: K, value: V | undefined) =>
+  (value === undefined ? {} : { [key]: value }) as Partial<Record<K, V>>;
+
+/**
+ * 3.15. A figure's notes: objects only, each with an id (a missing or repeated one gets a new
+ * UUID, so the note is not lost), text trimmed and cut to `MAX_NOTE_TEXT`, videos as a figure's
+ * (at most `MAX_NOTE_VIDEOS`), a known position, string tags and a timestamp. A note left with
+ * neither text nor a video is dropped quietly. At most `MAX_NOTES`; none left drops the key.
+ */
+function normalizeNotes(
+  raw: unknown,
+  where: ImportMessageContext,
+  warnings: ImportMessage[],
+): IFigureNote[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const notes: IFigureNote[] = [];
+  const seen = new Set<string>();
+  for (const entry of raw) {
+    if (notes.length === MAX_NOTES) break;
+    if (!isObject(entry)) continue;
+    const id =
+      isNonEmptyString(entry.id) && !seen.has(entry.id)
+        ? entry.id
+        : generateUUID();
+    seen.add(id);
+    const text = trimmedText(entry.text, MAX_NOTE_TEXT);
+    const tags = asStringArray(entry.tags);
+    const note: IFigureNote = {
+      id,
+      ...(text && { text }),
+      videoRefs: normalizeVideoRefs(entry.videoRefs, where, warnings).slice(
+        0,
+        MAX_NOTE_VIDEOS,
+      ),
+      ...(MODIFIER_POSITIONS.includes(entry.position as ModifierPosition) && {
+        position: entry.position as ModifierPosition,
+      }),
+      ...(tags.length > 0 && { tags }),
+      ...(isTimestamp(entry.createdAt) && { createdAt: entry.createdAt }),
+    };
+    if (isKeepableNote(note)) notes.push(note);
+  }
+  return notes.length > 0 ? notes : undefined;
 }
 
 function isSuggestionPolicy(v: unknown): v is ISuggestionPolicy {

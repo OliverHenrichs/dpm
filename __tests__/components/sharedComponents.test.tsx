@@ -402,6 +402,22 @@ describe("PatternDetails", () => {
     expect(hasTopRule()).toBe(false);
   });
 
+  it("names the figure's other names, and says nothing without them", () => {
+    renderDetails({
+      selectedPattern: createTestPattern(TYPE.id, {
+        id: 1,
+        name: "Slingshot",
+        alsoCalled: ["Catapult", "Sling"],
+      }),
+    });
+    expect(screen.getByText("Also called: Catapult, Sling")).toBeOnTheScreen();
+  });
+
+  it("shows no other names line when there are none", () => {
+    renderDetails();
+    expect(screen.queryByText(/Also called/)).toBeNull();
+  });
+
   it("shows counts, type and level", () => {
     renderDetails();
 

@@ -52,6 +52,30 @@ describe("usePatternFilter", () => {
       expect(result.current.hasActiveFilter).toBe(true);
     });
 
+    it("also matches another name and a note's text", () => {
+      const patterns = [
+        pattern(1, { name: "Slingshot", alsoCalled: ["Catapult"] }),
+        pattern(2, {
+          name: "Whip",
+          notes: [{ id: "n", text: "Let the left hand go", videoRefs: [] }],
+        }),
+        pattern(3, { name: "Sugar Push" }),
+      ];
+
+      expect(
+        names(
+          filterWith(patterns, { name: "catap" }).result.current
+            .filteredPatterns,
+        ),
+      ).toEqual(["Slingshot"]);
+      expect(
+        names(
+          filterWith(patterns, { name: "LEFT hand" }).result.current
+            .filteredPatterns,
+        ),
+      ).toEqual(["Whip"]);
+    });
+
     it("matches nothing when no name contains it", () => {
       const { result } = filterWith([pattern(1, { name: "Whip" })], {
         name: "zzz",

@@ -132,6 +132,8 @@ const PatternFilterBottomSheet: React.FC<PatternFilterBottomSheetProps> = ({
         <NameFilter
           value={filter.name}
           onChange={(text) => setFilter({ ...filter, name: text })}
+          label={t("nameOrText")}
+          placeholder={t("searchByNameOrText")}
         />
 
         <TypeFilter

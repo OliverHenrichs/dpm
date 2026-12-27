@@ -13,7 +13,7 @@ it travels with export and publishing.
   ([the List tab](list-tab.md)). **+** adds one. With none yet, it says what a sequence is: "Figures in the order you dance them: a
   routine, a Rallye, a workshop combination."
 - **Opening** a sequence shows its name, totals, description and its steps as a numbered list:
-  each with the figure's name and type colour, the variant and the counts, and the step's note.
+  each with the figure's name and type colour, the variant and the counts, and the step's detail.
   **Edit** opens the form in the same sheet; Cancel goes back to the sequence. A new sequence
   opens straight in the form, and Cancel then keeps nothing.
 - The form has a **name** (required: Save says so), an optional **description** and the steps.
@@ -31,14 +31,15 @@ it travels with export and publishing.
   (or variant's) counts changes every sequence's totals.
 - A **free step** is text with optional counts, for what isn't a figure on the list ("pose",
   "4 counts improvised", "wait for the vocal"). Save waits for its text.
-- Tapping a step opens its variant strip (or free text and counts) and its **note**; folded, the
-  note shows under the step. Each step has a **grip** to drag it into a new order (screen readers
+- Tapping a step opens its variant strip (or free text and counts) and its **detail** (stored as
+  `note`; called _Detail_ on screen since 2026-12 so it isn't read as a figure's notes); folded, the
+  detail shows under the step. Each step has a **grip** to drag it into a new order (screen readers
   move it one place with _Move up_ / _Move down_), **duplicate** (also a long press: routines
   repeat figures) and **remove**.
 - The **totals** are steps and counts. For a salsa or bachata list they also show the length in
   eights ("32 counts · 4 × 8"), only when every step with counts fills whole eights.
 - **Deleting a figure** a sequence uses asks first and names those sequences; confirming turns
-  its steps into free steps with the figure's name (and variant), counts and note, so each
+  its steps into free steps with the figure's name (and variant), counts and detail, so each
   sequence keeps its shape. **Deleting a modifier** turns the steps danced with it into the
   plain figure.
 - Each row on the overview edits or deletes its sequence; deleting asks first and leaves the

@@ -122,6 +122,13 @@ const PatternDetails: React.FC<PatternDetailsProps> = ({
     <View
       style={[styles.detailsContainer, !showTopSeparator && styles.unseparated]}
     >
+      {!!selectedPattern.alsoCalled?.length && (
+        <Text style={styles.alsoCalled}>
+          {t("alsoCalledLine", {
+            names: selectedPattern.alsoCalled.join(", "),
+          })}
+        </Text>
+      )}
       {!!shown.description && (
         <Text style={styles.patternDetailsDesc}>{shown.description}</Text>
       )}
@@ -375,6 +382,11 @@ const styles = StyleSheet.create((theme) => {
       ...theme.typography.headline,
       marginBottom: theme.space.xs,
       color: theme.colors.text,
+    },
+    alsoCalled: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textMuted,
+      marginBottom: theme.space.xs,
     },
     patternDetailsDesc: {
       ...theme.typography.bodySmall,

@@ -102,6 +102,16 @@ describe("suggestedPattern", () => {
     createdAt: 1_760_000_000_000,
   };
 
+  it("leaves out notes and also called names", () => {
+    const sent = suggestedPattern({
+      ...base,
+      alsoCalled: ["Tuck"],
+      notes: [{ id: "n", text: "Words", videoRefs: [] }],
+    });
+    expect(sent).not.toHaveProperty("notes");
+    expect(sent).not.toHaveProperty("alsoCalled");
+  });
+
   it("leaves out a rhythm longer than the rules take", () => {
     const counts = 100;
     const rhythm = Array.from({ length: counts }, (_, i) => i + 1).join(" ");

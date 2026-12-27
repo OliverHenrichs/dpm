@@ -59,7 +59,8 @@ works offline and stays on the phone unless the user shares it.
 - **+** offers _New figure_, _From a video_ (picked from the gallery) and _Record a video_ (the
   system camera). A video seeds the new figure, and after saving the app offers to edit the video
   ([video tools](video-tools.md)).
-- A figure has a **name** (required: Save stays grey until there is one), a **type**, optional
+- A figure has a **name** (required: Save stays grey until there is one), other names it is
+  **also called** and **notes** ([figure-notes.md](figure-notes.md)), a **type**, optional
   **level** (one of the list's levels; tapping the chosen level again clears it),
   **counts**, an optional **rhythm**, a **description**, **tags**, **prerequisites**, up to 10
   **videos** and **modifiers**.
