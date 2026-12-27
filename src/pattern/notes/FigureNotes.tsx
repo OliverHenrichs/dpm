@@ -15,11 +15,14 @@ import {
   getCommonTagText,
 } from "@/src/common/utils/CommonStyles";
 import { PatternFormModal } from "@/src/pattern/list/EditPatternModal";
+import EditPatternForm from "@/src/pattern/list/EditPatternForm";
 import { usePatternCrud } from "@/src/pattern/list/hooks/usePatternCrud";
 import { modifierPositionKey } from "@/src/pattern/list/modifierView";
 import { IFigureNote, IPattern } from "@/src/pattern/types/IPatternList";
 import { useNoteThumbnail } from "./useNoteThumbnail";
 import NoteForm from "./NoteForm";
+import NoteToModifier from "./NoteToModifier";
+import { figureFromNote, NoteModifierTarget } from "./convertNote";
 import { MAX_NOTES } from "./notes";
 
 interface FigureNotesProps {
@@ -33,8 +36,18 @@ interface FigureNotesProps {
  */
 const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
   const { t } = useTranslation();
-  const { activeList, patterns, isReadonly, saveNote, deleteNote } =
-    usePatternCrud();
+  const {
+    activeList,
+    patterns,
+    patternTypes,
+    modifiers,
+    isReadonly,
+    saveNote,
+    deleteNote,
+    noteToModifier,
+    noteToFigure,
+    addPatternType,
+  } = usePatternCrud();
   // Editing needs a list to save to; a read-only list only shows them.
   const editable = !!activeList && !isReadonly;
   const notes = pattern.notes ?? [];
@@ -44,6 +57,11 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
     undefined,
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // _Make it a modifier_ / _Make it a figure_ on a note, opened from its view.
+  const [converting, setConverting] = useState<{
+    to: "modifier" | "figure";
+    note: IFigureNote;
+  } | null>(null);
   const open = notes.find((note) => note.id === openId);
 
   if (notes.length === 0 && !editable) return null;
@@ -52,6 +70,18 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
     const saved = await saveNote(pattern.id, note);
     if (saved) setEditing(undefined);
     return saved;
+  };
+
+  const convert = (to: "modifier" | "figure") => {
+    if (open) setConverting({ to, note: open });
+    setOpenId(null);
+  };
+
+  const handleToModifier = async (target: NoteModifierTarget) => {
+    if (!converting) return false;
+    const done = await noteToModifier(pattern.id, converting.note.id, target);
+    if (done) setConverting(null);
+    return done;
   };
 
   return (
@@ -117,6 +147,24 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
                 <NoteMeta note={open} />
               </RevealScrollView>
             )}
+            {editable && (
+              <View style={styles.buttonRow}>
+                <Button
+                  title={t("noteToModifier")}
+                  variant="outline"
+                  size="sm"
+                  onPress={() => convert("modifier")}
+                  style={styles.footerButton}
+                />
+                <Button
+                  title={t("noteToFigure")}
+                  variant="outline"
+                  size="sm"
+                  onPress={() => convert("figure")}
+                  style={styles.footerButton}
+                />
+              </View>
+            )}
             <View style={styles.buttonRow}>
               {editable && (
                 <Button
@@ -174,6 +222,52 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
             note={editing ?? undefined}
             onSave={handleSave}
             onCancel={() => setEditing(undefined)}
+          />
+        )}
+      </PatternFormModal>
+
+      <PatternFormModal
+        visible={converting?.to === "modifier"}
+        onRequestClose={() => setConverting(null)}
+      >
+        {converting?.to === "modifier" && (
+          <NoteToModifier
+            pattern={pattern}
+            note={converting.note}
+            modifiers={modifiers}
+            onConfirm={handleToModifier}
+            onCancel={() => setConverting(null)}
+          />
+        )}
+      </PatternFormModal>
+
+      <PatternFormModal
+        visible={converting?.to === "figure"}
+        onRequestClose={() => setConverting(null)}
+      >
+        {converting?.to === "figure" && (
+          <EditPatternForm
+            patterns={patterns}
+            patternTypes={patternTypes}
+            modifiers={modifiers}
+            initialPattern={figureFromNote(
+              pattern,
+              converting.note,
+              patternTypes[0]?.id ?? "",
+            )}
+            title={t("noteToFigure")}
+            onAddType={addPatternType}
+            onAccepted={async (figure) => {
+              // The note goes only with the new figure's save; cancelling keeps it.
+              const done = await noteToFigure(
+                pattern.id,
+                converting.note.id,
+                figure,
+              );
+              if (done) setConverting(null);
+              return done;
+            }}
+            onCancel={() => setConverting(null)}
           />
         )}
       </PatternFormModal>

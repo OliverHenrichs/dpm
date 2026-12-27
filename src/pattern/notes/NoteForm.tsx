@@ -27,7 +27,7 @@ import { generateUUID } from "@/src/pattern/types/PatternType";
 import { cleanNote, MAX_NOTE_TEXT, MAX_NOTE_VIDEOS } from "./notes";
 
 /** Entry, During, Exit, in dancing order. */
-const POSITIONS: ModifierPosition[] = ["prefix", "amends", "postfix"];
+export const POSITIONS: ModifierPosition[] = ["prefix", "amends", "postfix"];
 
 interface NoteFormProps {
   /** The figure the note is on. */
