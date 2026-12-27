@@ -135,7 +135,9 @@ interface IFigureNote {
 ## Order of work (one PR each)
 
 1. Data model, normalizing, export 3.15.0, sharing, suggestions; Also called in the form, details
-   and filter. Sequence step _Note_ → _Detail_.
+   and filter. Sequence step _Note_ → _Detail_. **Built** (spec: `docs/product/figure-notes.md`).
+   The filter already reads notes' text and shows the "Note: …" line. Published notes carry no
+   date, as published figures don't.
 2. Notes: section, form, details, tags, filter lines, delete.
 3. _Make it a modifier_ and _Make it a figure_.
 4. Video tools on a note's videos (if not already in 2).

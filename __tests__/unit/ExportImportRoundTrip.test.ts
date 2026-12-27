@@ -1034,7 +1034,7 @@ describe("export → import round trip", () => {
         listWith(figures(), { sequences: [marked(localRef(VIDEO_A))] }),
       ]);
 
-      expect(exported.version).toBe("3.14.0");
+      expect(exported.version).toBe("3.15.0");
       expect(Object.keys(exported.videos)).toEqual([VIDEO_A]);
       const [sequence] = importResult.patternLists![0].sequences!;
       expect(sequence.video!.type).toBe("local");
@@ -1118,6 +1118,160 @@ describe("export → import round trip", () => {
       expect(importText(importResult.warnings)).toContain(
         'List "Test Dance", sequence "Broken"',
       );
+    });
+  });
+
+  describe("also called names and notes (3.15)", () => {
+    const transcript = {
+      language: "en",
+      model: "base",
+      createdAt: 1,
+      segments: [{ start: 0, end: 1, text: "let the left hand go" }],
+    };
+    const slingshot = (notes: IPattern["notes"]) =>
+      createTestPattern(TYPE.id, {
+        id: 1,
+        name: "Slingshot",
+        alsoCalled: ["Catapult"],
+        notes,
+      });
+
+    it("brings back names, text, position, tags and an embedded clip", async () => {
+      seedBinaryFile(VIDEO_A, videoBytes(3));
+      const { importResult, exported } = await roundTrip([
+        listWith([
+          slingshot([
+            {
+              id: "n1",
+              text: "Leader lets the left hand go.",
+              videoRefs: [localRef(VIDEO_A)],
+              position: "amends",
+              tags: ["Intermediate 2"],
+              createdAt: 1_700_000_000_000,
+            },
+          ]),
+        ]),
+      ]);
+
+      expect(exported.version).toBe("3.15.0");
+      expect(Object.keys(exported.videos)).toEqual([VIDEO_A]);
+      const [figure] = importResult.patternLists![0].patterns;
+      expect(figure.alsoCalled).toEqual(["Catapult"]);
+      const [note] = figure.notes!;
+      expect(note).toMatchObject({
+        id: "n1",
+        text: "Leader lets the left hand go.",
+        position: "amends",
+        tags: ["Intermediate 2"],
+        createdAt: 1_700_000_000_000,
+      });
+      expect(note.videoRefs[0].value).not.toBe(VIDEO_A);
+      expect(readFileBytes(note.videoRefs[0].value)).toEqual(videoBytes(3));
+      expect(importResult.warnings).toEqual([]);
+    });
+
+    it("without videos keeps a note's text and drops a note that only had a clip", async () => {
+      seedBinaryFile(VIDEO_A, videoBytes(3));
+      const { importResult } = await roundTrip(
+        [
+          listWith([
+            slingshot([
+              { id: "n1", text: "Words", videoRefs: [localRef(VIDEO_A)] },
+              { id: "n2", videoRefs: [localRef(VIDEO_A)] },
+              { id: "n3", videoRefs: [urlRef("https://youtu.be/x")] },
+            ]),
+          ]),
+        ],
+        { includeVideos: false },
+      );
+
+      const [figure] = importResult.patternLists![0].patterns;
+      expect(figure.notes).toEqual([
+        { id: "n1", text: "Words", videoRefs: [] },
+        { id: "n3", videoRefs: [urlRef("https://youtu.be/x")] },
+      ]);
+    });
+
+    it("carries a note's transcript only when asked to", async () => {
+      seedBinaryFile(VIDEO_A, videoBytes(3));
+      const lists = [
+        listWith([
+          slingshot([
+            {
+              id: "n1",
+              videoRefs: [{ ...localRef(VIDEO_A), transcript }],
+            },
+          ]),
+        ]),
+      ];
+
+      const without = await roundTrip(lists);
+      expect(
+        without.importResult.patternLists![0].patterns[0].notes![0]
+          .videoRefs[0],
+      ).not.toHaveProperty("transcript");
+
+      const withIt = await roundTrip(lists, { includeTranscripts: true });
+      expect(
+        withIt.importResult.patternLists![0].patterns[0].notes![0].videoRefs[0]
+          .transcript,
+      ).toEqual(transcript);
+    });
+
+    it("repairs what a hand-edited file got wrong", async () => {
+      const file = {
+        version: exportDataVersion,
+        exportDate: "2026-12-27T00:00:00.000Z",
+        includesVideos: false,
+        videos: {},
+        patternLists: [
+          listWith([
+            createTestPattern(TYPE.id, {
+              id: 1,
+              name: "Slingshot",
+              alsoCalled: [
+                " slingshot ",
+                "Catapult",
+                "catapult",
+                "",
+                3,
+              ] as never,
+              notes: [
+                { id: "n1", text: "  kept  ", videoRefs: [], position: "x" },
+                { id: "n1", text: "same id", videoRefs: [] },
+                { text: "   ", videoRefs: [] },
+                "not a note",
+              ] as never,
+            }),
+            createTestPattern(TYPE.id, {
+              id: 2,
+              name: "Whip",
+              alsoCalled: [] as never,
+              notes: [] as never,
+            }),
+          ]),
+        ],
+      };
+      seedFile("file:///picked.json", JSON.stringify(file));
+      mockedPickDocument.mockResolvedValue({
+        canceled: false,
+        assets: [{ uri: "file:///picked.json" }],
+      } as never);
+
+      const importResult = await importPatternLists();
+
+      const [slingshotBack, whip] = importResult.patternLists![0].patterns;
+      expect(slingshotBack.alsoCalled).toEqual(["Catapult"]);
+      expect(slingshotBack.notes).toHaveLength(2);
+      expect(slingshotBack.notes![0]).toEqual({
+        id: "n1",
+        text: "kept",
+        videoRefs: [],
+      });
+      expect(slingshotBack.notes![1].id).not.toBe("n1");
+      expect(slingshotBack.notes![1].text).toBe("same id");
+      expect(whip).not.toHaveProperty("alsoCalled");
+      expect(whip).not.toHaveProperty("notes");
     });
   });
 

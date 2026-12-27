@@ -5,6 +5,7 @@ import {
   IVideoReference,
 } from "@/src/pattern/types/IPatternList";
 import { withSequenceVideo } from "@/src/pattern/sequences/sequences";
+import { mapNoteVideos } from "@/src/pattern/notes/notes";
 import { PatternListWithPatterns } from "@/src/pattern/data/types/IExportData";
 import { normalizeList } from "@/src/pattern/data/validation/normalizeList";
 import { ImportMessage } from "@/src/pattern/data/validation/importMessages";
@@ -72,14 +73,17 @@ function webVideosOfModifier(modifier: IModifier): IModifier {
 }
 
 function webVideosOfPattern(pattern: IPattern): IPattern {
-  return {
-    ...pattern,
-    videoRefs: webVideos(pattern.videoRefs),
-    modifierRefs: (pattern.modifierRefs ?? []).map((ref) => ({
-      ...ref,
-      videoRefs: webVideos(ref.videoRefs),
-    })),
-  };
+  return mapNoteVideos(
+    {
+      ...pattern,
+      videoRefs: webVideos(pattern.videoRefs),
+      modifierRefs: (pattern.modifierRefs ?? []).map((ref) => ({
+        ...ref,
+        videoRefs: webVideos(ref.videoRefs),
+      })),
+    },
+    webVideos,
+  );
 }
 
 function webVideoOfSequence(sequence: ISequence): ISequence {

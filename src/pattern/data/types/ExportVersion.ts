@@ -25,8 +25,9 @@ export const SUPPORTED_MAJOR = 3;
  *     description); rhythms may be written in slows and quicks (`S Q Q`).
  * 13: lists may carry `sequences` (named runs of their figures in dancing order).
  * 14: a sequence may carry a `video`, its steps `at` (where each starts in it).
+ * 15: figures may carry `alsoCalled` (other names) and `notes` (what was learned, unnamed).
  */
-export const SUPPORTED_MINOR = 14;
+export const SUPPORTED_MINOR = 15;
 
 export interface ParsedVersion {
   major: number;

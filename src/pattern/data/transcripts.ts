@@ -15,10 +15,12 @@ export function withoutTranscript(ref: IVideoReference): IVideoReference {
   return rest;
 }
 
-/** A pattern with every transcript removed — its own videos and its modifier combinations'. */
-export function withoutTranscripts<
-  T extends Pick<IPattern, "videoRefs" | "modifierRefs">,
->(pattern: T): T {
+/** What holds a figure's videos: its own, its variants' and its notes'. */
+type VideoHolder = Pick<IPattern, "videoRefs" | "modifierRefs"> &
+  Partial<Pick<IPattern, "notes">>;
+
+/** A pattern with every transcript removed — its own videos, its variants' and its notes'. */
+export function withoutTranscripts<T extends VideoHolder>(pattern: T): T {
   return {
     ...pattern,
     videoRefs: (pattern.videoRefs ?? []).map(withoutTranscript),
@@ -26,17 +28,24 @@ export function withoutTranscripts<
       ...m,
       videoRefs: m.videoRefs.map(withoutTranscript),
     })),
+    ...(pattern.notes && {
+      notes: pattern.notes.map((n) => ({
+        ...n,
+        videoRefs: n.videoRefs.map(withoutTranscript),
+      })),
+    }),
   };
 }
 
-/** Whether any of these patterns has a transcript anywhere — its own videos or a combination's. */
-export function hasTranscripts(
-  patterns: Pick<IPattern, "videoRefs" | "modifierRefs">[],
-): boolean {
+/** Whether any of these patterns has a transcript anywhere: its own videos, a variant's or a note's. */
+export function hasTranscripts(patterns: VideoHolder[]): boolean {
   return patterns.some(
     (p) =>
       (p.videoRefs ?? []).some((v) => v.transcript) ||
-      (p.modifierRefs ?? []).some((m) => m.videoRefs.some((v) => v.transcript)),
+      (p.modifierRefs ?? []).some((m) =>
+        m.videoRefs.some((v) => v.transcript),
+      ) ||
+      (p.notes ?? []).some((n) => n.videoRefs.some((v) => v.transcript)),
   );
 }
 
@@ -107,9 +116,11 @@ export const withTranscript =
       : { ...ref, transcript };
 
 /** The pattern with [transcript] on the video at [uri], wherever it holds it. */
-export function setVideoTranscript<
-  T extends Pick<IPattern, "videoRefs" | "modifierRefs">,
->(pattern: T, uri: string, transcript: IVideoTranscript): T {
+export function setVideoTranscript<T extends VideoHolder>(
+  pattern: T,
+  uri: string,
+  transcript: IVideoTranscript,
+): T {
   const set = (refs: IVideoReference[]) =>
     refs.map((ref) => (ref.value === uri ? { ...ref, transcript } : ref));
   return {
@@ -119,5 +130,8 @@ export function setVideoTranscript<
       ...m,
       videoRefs: set(m.videoRefs),
     })),
+    ...(pattern.notes && {
+      notes: pattern.notes.map((n) => ({ ...n, videoRefs: set(n.videoRefs) })),
+    }),
   };
 }

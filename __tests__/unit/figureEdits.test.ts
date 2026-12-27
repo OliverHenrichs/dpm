@@ -295,6 +295,15 @@ describe("applyFigureChanges", () => {
     });
   });
 
+  it("keeps the figure's notes and also called names, which suggestions never carry", () => {
+    const notes = [{ id: "n", text: "Words", videoRefs: [] }];
+    const current: IPattern = { ...sugarTuck, alsoCalled: ["Tuck"], notes };
+    const lines = changes({ name: "Sugar Tuck (traveling)" }, current);
+    const applied = applyFigureChanges(current, lines);
+    expect(applied.notes).toEqual(notes);
+    expect(applied.alsoCalled).toEqual(["Tuck"]);
+  });
+
   it("applies every kind of line", () => {
     const current: IPattern = {
       ...sugarTuck,

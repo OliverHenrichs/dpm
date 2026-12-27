@@ -127,7 +127,7 @@ describe("Show sequence on the Map", () => {
     await renderMap({ sequences: undefined });
 
     fireEvent.press(screen.getByLabelText("Filter Figures"));
-    await screen.findByPlaceholderText("Search by name...");
+    await screen.findByPlaceholderText("Search names and notes...");
 
     expect(screen.queryByTestId("sequence-map-filter")).toBeNull();
   });
@@ -170,7 +170,7 @@ describe("Show sequence on the Map", () => {
     await showSequence("Rallye 2026");
     fireEvent.press(await screen.findByLabelText("Matches only"));
     fireEvent.changeText(
-      screen.getByPlaceholderText("Search by name..."),
+      screen.getByPlaceholderText("Search names and notes..."),
       "Sugar",
     );
     fireEvent.press(screen.getByText("Apply"));

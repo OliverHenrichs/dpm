@@ -47,6 +47,25 @@ describe("publishedPattern", () => {
     expect(publishedPattern(pattern).videoRefs).toEqual([online]);
   });
 
+  it("publishes notes with links only, keeps text, and leaves out when they were added", () => {
+    const pattern = createTestPattern("t", {
+      alsoCalled: ["Catapult"],
+      notes: [
+        { id: "a", text: "Words", videoRefs: [local], createdAt: 5 },
+        { id: "b", videoRefs: [local] },
+        { id: "c", videoRefs: [{ ...online, transcript }], position: "amends" },
+      ],
+    });
+
+    const published = publishedPattern(pattern);
+
+    expect(published.alsoCalled).toEqual(["Catapult"]);
+    expect(published.notes).toEqual([
+      { id: "a", text: "Words", videoRefs: [] },
+      { id: "c", videoRefs: [online], position: "amends" },
+    ]);
+  });
+
   it("leaves out when the pattern was added", () => {
     const pattern = createTestPattern("t", { createdAt: 1_760_000_000_000 });
 

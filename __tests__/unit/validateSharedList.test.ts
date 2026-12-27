@@ -104,6 +104,25 @@ describe("validateSharedList", () => {
     expect(result.modifiers[0].videoRefs).toEqual([good]);
   });
 
+  it("keeps only web videos on notes, and a note with nothing left goes", () => {
+    const web = { type: "url" as const, value: "https://youtu.be/abc123" };
+    const patterns = [
+      createTestPattern(TYPE.id, {
+        id: 1,
+        notes: [
+          { id: "a", videoRefs: [{ type: "local", value: "file:///x.mp4" }] },
+          { id: "b", text: "Words", videoRefs: [web] },
+        ],
+      }),
+    ];
+
+    const result = validateSharedList(publishedList(), patterns, CODE);
+
+    expect(result?.patterns[0].notes).toEqual([
+      { id: "b", text: "Words", videoRefs: [web] },
+    ]);
+  });
+
   it("takes nothing that is this phone's own business from the cloud", () => {
     const result = validateSharedList(
       publishedList({
