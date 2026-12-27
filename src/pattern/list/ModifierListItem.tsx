@@ -10,6 +10,7 @@ import { IModifier, IPattern } from "@/src/pattern/types/IPatternList";
 import { PatternType } from "@/src/pattern/types/PatternType";
 import AppDialog from "@/src/common/components/AppDialog";
 import ModifierDetails from "@/src/pattern/list/ModifierDetails";
+import { useThemeContext } from "@/src/common/components/ThemeContext";
 
 interface ModifierListItemProps {
   modifier: IModifier;
@@ -35,6 +36,8 @@ const ModifierListItem: React.FC<ModifierListItemProps> = ({
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+  // Compact mode: one line, the badges beside the edit buttons.
+  const { compactList: compact } = useThemeContext();
 
   const positionLabel = t(modifierPositionKey(modifier.position));
 
@@ -42,43 +45,54 @@ const ModifierListItem: React.FC<ModifierListItemProps> = ({
     onSelect(isSelected ? undefined : modifier);
   };
 
+  const badges = (
+    <View style={styles.badges(compact)}>
+      <View style={styles.positionBadge}>
+        <Text style={styles.positionBadgeText}>{positionLabel}</Text>
+      </View>
+      {modifier.universal && (
+        <View style={styles.universalBadge}>
+          <Text style={styles.universalBadgeText}>
+            {t("modifierUniversalBadge")}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+  const actions = !isReadonly && (
+    <View style={styles.actions}>
+      <IconButton
+        icon="pencil"
+        size={theme.iconSize.md}
+        onPress={() => onEdit(modifier)}
+        accessibilityLabel={t("editModifier")}
+      />
+      <IconButton
+        icon="trash-can-outline"
+        size={theme.iconSize.md}
+        color="danger"
+        onPress={() => setShowConfirmDelete(true)}
+        accessibilityLabel={t("deleteModifier")}
+      />
+    </View>
+  );
+
   return (
-    <View style={[styles.item, isSelected && styles.itemSelected]}>
+    <View style={[styles.item(compact), isSelected && styles.itemSelected]}>
       <ListRow
         title={modifier.name}
+        dense={compact}
         expanded={isSelected}
         onPress={handleToggleSelect}
-        subtitle={
-          <View style={styles.badges}>
-            <View style={styles.positionBadge}>
-              <Text style={styles.positionBadgeText}>{positionLabel}</Text>
-            </View>
-            {modifier.universal && (
-              <View style={styles.universalBadge}>
-                <Text style={styles.universalBadgeText}>
-                  {t("modifierUniversalBadge")}
-                </Text>
-              </View>
-            )}
-          </View>
-        }
+        subtitle={compact ? undefined : badges}
         trailing={
-          !isReadonly && (
-            <View style={styles.actions}>
-              <IconButton
-                icon="pencil"
-                size={theme.iconSize.md}
-                onPress={() => onEdit(modifier)}
-                accessibilityLabel={t("editModifier")}
-              />
-              <IconButton
-                icon="trash-can-outline"
-                size={theme.iconSize.md}
-                color="danger"
-                onPress={() => setShowConfirmDelete(true)}
-                accessibilityLabel={t("deleteModifier")}
-              />
-            </View>
+          compact ? (
+            <>
+              {badges}
+              {actions}
+            </>
+          ) : (
+            actions
           )
         }
       />
@@ -115,22 +129,22 @@ const ModifierListItem: React.FC<ModifierListItemProps> = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
-  item: {
+  item: (compact: boolean) => ({
     overflow: "hidden",
-    borderRadius: theme.radius.lg,
+    borderRadius: compact ? theme.radius.md : theme.radius.lg,
     borderWidth: 1,
-    marginBottom: theme.space.sm,
+    marginBottom: compact ? theme.space.xxs : theme.space.sm,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
-  },
+  }),
   itemSelected: {
     borderColor: theme.colors.primary,
   },
-  badges: {
+  badges: (compact: boolean) => ({
     flexDirection: "row",
     gap: theme.space.xs,
-    marginTop: theme.space.xxs,
-  },
+    marginTop: compact ? 0 : theme.space.xxs,
+  }),
   positionBadge: {
     backgroundColor: theme.colors.surfaceVariant,
     borderRadius: theme.radius.xs,

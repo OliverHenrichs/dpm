@@ -27,7 +27,7 @@ export interface ThemeContextProps {
   /** The app's style (After Hours or Clipboard), independent of light and dark. */
   appStyle: AppStyle;
   setAppStyle: (style: AppStyle) => void;
-  /** Compact mode: pattern rows on one line, with less space around them. */
+  /** Compact mode: every list's rows on one line, with less space around them. */
   compactList: boolean;
   setCompactList: (compact: boolean) => void;
 }

@@ -483,7 +483,7 @@
   "styleClipboard": "Clipboard",
   "styleClipboardHint": "Dense and structured. Made for running a course.",
   "compactList": "Compact list",
-  "compactListDescription": "Each figure on one line, its type a coloured dot, with less space between rows.",
+  "compactListDescription": "Every entry of a list on one line, with less space between rows. A figure's type is a coloured dot.",
   "noLevel": "No level",
   "noDateSection": "Date not known",
   "noType": "No type",

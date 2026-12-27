@@ -73,7 +73,9 @@ works offline and stays on the phone unless the user shares it.
   links with an optional start time. Thumbnails show in the form and in the details.
 - A row shows the figure's type, level and number of videos. Tapping it expands the details:
   description, videos, prerequisites, what it builds into, tags and modifiers.
-- **Compact list** (a setting) puts each figure on one line, its type a coloured dot.
+- **Compact list** (a setting) puts each figure on one line, its type a coloured dot. Modifiers,
+  sequences and the _Lists_ screen go to one line too: a modifier's badges and a sequence's
+  totals sit beside the name.
 - **Deleting a figure** asks first and removes it from every other figure's prerequisites. If
   sequences use it, the question names them, and its steps there become free steps.
 - The List tab's other segments are **Modifiers** (below) and **Sequences**, named runs of the

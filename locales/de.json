@@ -483,7 +483,7 @@
   "styleClipboard": "Clipboard",
   "styleClipboardHint": "Dicht und strukturiert. Für die Kursleitung.",
   "compactList": "Kompakte Liste",
-  "compactListDescription": "Jede Figur in einer Zeile, ihr Typ als farbiger Punkt, mit weniger Abstand zwischen den Zeilen.",
+  "compactListDescription": "Jeder Eintrag einer Liste in einer Zeile, mit weniger Abstand. Der Typ einer Figur ist ein farbiger Punkt.",
   "noLevel": "Ohne Niveau",
   "noDateSection": "Datum unbekannt",
   "noType": "Ohne Typ",

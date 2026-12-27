@@ -483,7 +483,7 @@
   "styleClipboard": "Clipboard",
   "styleClipboardHint": "Denso e estruturado. Feito para dar um curso.",
   "compactList": "Lista compacta",
-  "compactListDescription": "Cada figura numa linha, o seu tipo como um ponto colorido, com menos espaço entre linhas.",
+  "compactListDescription": "Cada item de uma lista numa linha, com menos espaço entre linhas. O tipo de uma figura é um ponto colorido.",
   "noLevel": "Sem nível",
   "noDateSection": "Data desconhecida",
   "noType": "Sem tipo",
