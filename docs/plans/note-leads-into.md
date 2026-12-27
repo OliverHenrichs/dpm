@@ -55,7 +55,7 @@ on. Phase 2 lets a note say **where it can lead**, shows that on the figures it 
   delete question says how many notes lead into it ("2 notes lead into it").
 - **Deleting a modifier** turns a variant target into the plain figure.
 - **Make it a modifier** and **Make it a figure** drop where the note led, and their sheets say
-  so first (see question 1).
+  so first (Oliver, 2026-12-27).
 - **Read-only lists** show Leads into and Ways in, without editing.
 
 ## Data
@@ -113,9 +113,7 @@ DPM (Dev) needs no rebuild: no native code changes.
 
 ## Questions for Oliver
 
-1. **Make it a modifier / Make it a figure on a note that leads somewhere**: drop where it led,
-   saying so in the sheet first (proposed), or keep it on a new note left on the figure?
-2. **Often next**: note targets after the sequence history (proposed), or mixed in by how often
+1. **Often next**: note targets after the sequence history (proposed), or mixed in by how often
    they appear?
 
 ## Left out of phase 2
