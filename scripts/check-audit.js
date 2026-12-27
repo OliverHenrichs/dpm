@@ -28,7 +28,6 @@ const ACCEPTED = {
   // these tools don't allow. Both are patterns/ignore options we never feed
   // untrusted input. Reviewed 2026-12-07.
   "GHSA-qxr8-q827-836c": { name: "glob", until: "2027-01-15" },
-  "GHSA-c6wh-w8c3-cv3g": { name: "glob", until: "2027-01-15" },
   // eslint, glob, @expo/fingerprint, test-exclude -> minimatch@3/9/10. Dev and
   // build tooling only, matching our own patterns, never in the app bundle.
   // The fix is minimatch 11, a major none of these parents allow.
@@ -44,6 +43,22 @@ const ACCEPTED = {
   "GHSA-4x64-245j-54h4": { name: "css-what", until: "2027-01-15" },
   "GHSA-2xp8-p559-r942": { name: "css-what", until: "2027-01-15" },
   "GHSA-9j36-46c5-8qff": { name: "css-what", until: "2027-01-15" },
+  // react-native-svg -> css-select@5 -> domutils@3. Same path as css-what above:
+  // only SvgXml/SvgCss/SvgUri parse markup, and the app never calls them, so no
+  // untrusted document reaches domutils. All six are CPU or stack exhaustion on
+  // deeply nested or wide documents. The fix is domutils 4.1, a major that is
+  // ESM-only and that css-select 5 does not allow. Reviewed 2026-12-27.
+  "GHSA-42h4-gpjh-8xhf": { name: "domutils", until: "2027-01-15" },
+  "GHSA-qx47-vpjg-465w": { name: "domutils", until: "2027-01-15" },
+  "GHSA-f3vc-4w2g-4762": { name: "domutils", until: "2027-01-15" },
+  "GHSA-5pwf-qwq7-cwxj": { name: "domutils", until: "2027-01-15" },
+  "GHSA-pvqx-4ghw-x6gp": { name: "domutils", until: "2027-01-15" },
+  "GHSA-67qx-9g9r-35qr": { name: "domutils", until: "2027-01-15" },
+  // jest-expo -> jest-environment-jsdom@29 -> jsdom@20 -> parse5@7. Test tooling
+  // only, never in the app bundle; it parses our own test markup. The fix is
+  // parse5 8.1.1, a major that is ESM-only and that jsdom 20 does not allow.
+  // Reviewed 2026-12-27.
+  "GHSA-wp8c-jm64-5g84": { name: "parse5", until: "2027-01-15" },
 };
 
 const WARN_DAYS = 7;
