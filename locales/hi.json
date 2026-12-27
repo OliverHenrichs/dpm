@@ -68,6 +68,8 @@
   "notes": "नोट्स",
   "notesCount": "नोट्स ({{count}})",
   "noteAdd": "नोट जोड़ें",
+  "noteAddTitle": "{{name}} में नोट जोड़ें",
+  "noteEditTitle": "{{name}} का नोट संपादित करें",
   "noteAddShort": "+ नोट",
   "notesEmptyHint": "नोट्स उन बातों के लिए हैं जिनका किसी फ़िगर में कोई नाम नहीं: कोई वेरिएशन, स्टाइलिंग, या शिक्षक का बताया कोई विवरण।",
   "noteOnFigure": "{{name}} पर",

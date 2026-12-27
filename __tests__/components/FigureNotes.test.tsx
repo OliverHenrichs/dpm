@@ -50,6 +50,7 @@ describe("FigureNotes", () => {
     fireEvent.press(await screen.findByText("Add a note"));
 
     const save = await screen.findByText("Save note");
+    expect(screen.getByText("Add Note to Slingshot")).toBeTruthy();
     expect(screen.getByText("Add a video or some text.")).toBeTruthy();
     fireEvent.changeText(
       screen.getByLabelText("Text"),

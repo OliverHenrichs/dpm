@@ -68,6 +68,8 @@
   "notes": "Notizen",
   "notesCount": "Notizen ({{count}})",
   "noteAdd": "Notiz hinzufügen",
+  "noteAddTitle": "Notiz zu {{name}} hinzufügen",
+  "noteEditTitle": "Notiz zu {{name}} bearbeiten",
   "noteAddShort": "+ Notiz",
   "notesEmptyHint": "Notizen halten fest, wofür eine Figur keinen Namen hat: eine Variante, ein Styling, ein Detail aus dem Kurs.",
   "noteOnFigure": "Zu {{name}}",

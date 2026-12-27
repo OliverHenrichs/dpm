@@ -68,6 +68,8 @@
   "notes": "Notas",
   "notesCount": "Notas ({{count}})",
   "noteAdd": "Adicionar uma nota",
+  "noteAddTitle": "Adicionar nota a {{name}}",
+  "noteEditTitle": "Editar nota de {{name}}",
   "noteAddShort": "+ Nota",
   "notesEmptyHint": "As notas guardam o que numa figura não tem nome: uma variação, um estilo, um detalhe do teu professor.",
   "noteOnFigure": "Em {{name}}",

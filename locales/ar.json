@@ -68,6 +68,8 @@
   "notes": "ملاحظات",
   "notesCount": "ملاحظات ({{count}})",
   "noteAdd": "إضافة ملاحظة",
+  "noteAddTitle": "إضافة ملاحظة إلى {{name}}",
+  "noteEditTitle": "تعديل ملاحظة على {{name}}",
   "noteAddShort": "+ ملاحظة",
   "notesEmptyHint": "تحفظ الملاحظات ما ليس له اسم في الحركة: تنويعًا أو أسلوبًا أو تفصيلًا شرحه المدرّب.",
   "noteOnFigure": "على {{name}}",

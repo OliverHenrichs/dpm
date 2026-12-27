@@ -68,6 +68,8 @@
   "notes": "笔记",
   "notesCount": "笔记（{{count}}）",
   "noteAdd": "添加笔记",
+  "noteAddTitle": "为 {{name}} 添加笔记",
+  "noteEditTitle": "编辑 {{name}} 的笔记",
   "noteAddShort": "+ 笔记",
   "notesEmptyHint": "笔记用来记下舞步中没有名字的内容：变化、风格、老师讲的细节。",
   "noteOnFigure": "关于 {{name}}",

@@ -68,6 +68,8 @@
   "notes": "Notes",
   "notesCount": "Notes ({{count}})",
   "noteAdd": "Add a note",
+  "noteAddTitle": "Add Note to {{name}}",
+  "noteEditTitle": "Edit Note on {{name}}",
   "noteAddShort": "+ Note",
   "notesEmptyHint": "Notes keep what a figure has no name for: a variation, a styling, a detail your teacher showed.",
   "noteOnFigure": "On {{name}}",
