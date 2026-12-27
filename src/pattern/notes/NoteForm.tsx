@@ -25,6 +25,7 @@ import {
 } from "@/src/pattern/types/IPatternList";
 import { generateUUID } from "@/src/pattern/types/PatternType";
 import { cleanNote, MAX_NOTE_TEXT, MAX_NOTE_VIDEOS } from "./notes";
+import { useNoteVideoTools } from "./useNoteVideoTools";
 
 /** Entry, During, Exit, in dancing order. */
 export const POSITIONS: ModifierPosition[] = ["prefix", "amends", "postfix"];
@@ -63,6 +64,7 @@ const NoteForm: React.FC<NoteFormProps> = ({
         ...(pattern.tags.length > 0 && { tags: [...pattern.tags] }),
       },
   );
+  const { handlers, sheets } = useNoteVideoTools(draft, setDraft, pattern.name);
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const [addingVideo, setAddingVideo] = useState(false);
   const canSave = !!cleanNote(draft);
@@ -137,7 +139,9 @@ const NoteForm: React.FC<NoteFormProps> = ({
             }))
           }
           full={full}
+          {...handlers}
         />
+        {sheets}
         <Text style={styles.label}>{t("noteText")}</Text>
         <RevealTextInput
           placeholder={t("noteTextPlaceholder")}

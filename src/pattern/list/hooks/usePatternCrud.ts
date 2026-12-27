@@ -1,4 +1,5 @@
 import {
+  applyRefReplacements,
   applyReplacements,
   applySequenceReplacements,
 } from "@/src/anonymize/jobs/replaceVideo";
@@ -389,6 +390,8 @@ export function usePatternCrud(): PatternCrud {
       if (!existing && notes.length >= MAX_NOTES) return false;
       const saved: IFigureNote = {
         ...cleaned,
+        // A form opened before a job on its video finished still holds the original.
+        videoRefs: applyRefReplacements(cleaned.videoRefs),
         createdAt: existing?.createdAt ?? cleaned.createdAt ?? Date.now(),
       };
       const nextNotes = existing

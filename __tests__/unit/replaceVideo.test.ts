@@ -1,8 +1,10 @@
 import {
+  applyRefReplacements,
   applyReplacements,
   applySequenceReplacements,
   clearReplacements,
   MAX_VIDEOS,
+  patternHasVideo,
   recordReplacement,
   replaceVideoInPattern,
   replaceVideoInSequence,
@@ -195,5 +197,35 @@ describe("a sequence's video", () => {
       videoRefs: [{ type: "local", value: OLD }],
     });
     expect(applyReplacements(p).videoRefs).toEqual([NEW]);
+  });
+});
+
+describe("a note's videos (#186)", () => {
+  const withNote = () =>
+    createTestPattern("t", {
+      notes: [
+        { id: "a", text: "A", videoRefs: [other] },
+        { id: "b", videoRefs: [{ type: "local", value: OLD }] },
+      ],
+    });
+
+  it("swaps a note's video, leaving the other notes as they are", () => {
+    const p = withNote();
+    const swapped = replaceVideoInPattern(p, OLD, NEW);
+    expect(swapped.notes![1].videoRefs).toEqual([NEW]);
+    expect(swapped.notes![0]).toBe(p.notes![0]);
+    expect(replaceVideoInPattern(p, "file:///nowhere.mp4", NEW)).toBe(p);
+  });
+
+  it("finds the figure by a note's video", () => {
+    expect(patternHasVideo(withNote(), OLD)).toBe(true);
+    expect(patternHasVideo(withNote(), "file:///nowhere.mp4")).toBe(false);
+  });
+
+  it("applies a recorded replacement to a note's videos", () => {
+    const refs: IVideoReference[] = [{ type: "local", value: OLD }];
+    expect(applyRefReplacements(refs)).toBe(refs);
+    recordReplacement(OLD, NEW);
+    expect(applyRefReplacements(refs)).toEqual([NEW]);
   });
 });

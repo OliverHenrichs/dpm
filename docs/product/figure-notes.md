@@ -41,6 +41,10 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 - The **note form** has videos (as the figure form's), text (up to 2000 characters), where in the
   figure and tags. A new note starts with the figure's tags. _Save note_ waits until the note has
   text or a video, and says so. Editing keeps the date the note was added.
+- A note's videos get the figure form's **video tools** in the note form: _Edit video_ (Shorten,
+  Anonymize, Speech) on a video on the phone, its transcript, and _Put online_. The jobs find a
+  note's video like any other, a finished one replaces it in the stored note and in an open form,
+  and text from a transcript or a suggestion goes after the note's text.
 - **Tags** on notes count as the figure's: the tag filter finds a figure by a note's tag, the tag
   pickers offer them, and the list settings count, rename and delete them on notes too (a note
   left with no tags loses the key).
@@ -77,16 +81,19 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 | A note's tags count for its figure, and tag edits reach them                              | `patternFilterAndSort.test.ts`, `tagEdits.test.ts`, `figureNotes.test.ts`   |
 | _Make it a modifier_ keeps a variant at 10 videos at most, and the note goes only with it | `__tests__/unit/convertNote.test.ts`, `usePatternCrud.test.ts`              |
 | _Make it a figure_ removes the note only when the new figure is saved                     | `usePatternCrud.test.ts`, `__tests__/components/FigureNotes.test.tsx`       |
+| A finished video job replaces a note's video, in storage and in an open note form         | `__tests__/unit/replaceVideo.test.ts`, `NoteVideoTools.test.tsx`            |
 | A read-only list shows notes without changing them                                        | `__tests__/components/FigureNotes.test.tsx`                                 |
 
 ## Not built yet
 
-Planned in [`docs/plans/figure-notes.md`](../plans/figure-notes.md): the video tools (trim, anonymize, transcribe) on a note's videos. Later
-phases of #186: _Leads into_, modifier groups, connections on the Map.
+Later phases of #186: _Leads into_ and _Ways in_, modifier groups (no rhythm on their variants for
+now), connections on the Map. Left out on purpose: notes that belong to no figure, subscribers
+suggesting notes, notes in Reels, a note badge on the Map's boxes, and universal modifiers as a
+target of _Make it a modifier_.
 
 ## Code
 
-`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`; `convertNote.ts` and `NoteToModifier.tsx`, _Make it a modifier_ and _Make it a figure_), `saveNote`, `deleteNote`, `noteToModifier` and `noteToFigure` in `usePatternCrud`, the
+`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`; `convertNote.ts` and `NoteToModifier.tsx`, _Make it a modifier_ and _Make it a figure_; `useNoteVideoTools.tsx`), notes' videos in `replaceVideoInPattern` and `applyRefReplacements`, `saveNote`, `deleteNote`, `noteToModifier` and `noteToFigure` in `usePatternCrud`, the
 importer's repairs in `src/pattern/data/validation/normalizeList.ts`.
 
 ## Decisions
