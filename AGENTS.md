@@ -234,14 +234,13 @@ variables. Copy `.env.example` to `.env` (gitignored); without the Firebase vari
 
 ## Dependencies
 
-- Do **not** run `npx expo install --fix`. Several packages are deliberately ahead of SDK 58's
-  versions (`@react-native-async-storage/async-storage@3`, `jest@30`, `react@19.3.1`,
-  `react-native-svg`), and `--fix` would downgrade them. `npx expo install --check` listing them
+- Do **not** run `npx expo install --fix`. Several packages are deliberately ahead of SDK 59's
+  versions (`@react-native-async-storage/async-storage@3`, `jest@30`, `react@19.3.1`), and `--fix` would downgrade them. `npx expo install --check` listing them
   is expected.
 - `react-test-renderer` is pinned to the exact `react` version and moves with it. `jest-expo`
   tracks the SDK major.
-- An override lets `expo-router` 58 use `@testing-library/react-native` 13 (its optional peer
-  wants 14, whose async API needs every component test migrated). Drop it with that migration.
+- Overrides: `expo-router` 59 gets `@testing-library/react-native` 13 (14 needs every component
+  test migrated); `expo-share-intent` 9 (peer `expo@^58`) runs on SDK 59 until it supports 59.
 - **Audit.** `npm run audit:check` (`scripts/check-audit.js`) fails on any advisory not in its
   allowlist, and on an acceptance past its `until` date; it warns a week before. Each acceptance
   there carries its reason. To accept a new one, add it there with a reason and a date. The raw

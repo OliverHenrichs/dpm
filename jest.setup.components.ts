@@ -56,10 +56,6 @@ jest.mock("expo-video", () => ({
   VideoView: "VideoView",
 }));
 
-jest.mock("expo-video-thumbnails", () => ({
-  getThumbnailAsync: jest.fn(async () => ({ uri: "file:///thumb.jpg" })),
-}));
-
 jest.mock("expo-image-picker", () => ({
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: true })),
   requestMediaLibraryPermissionsAsync: jest.fn(async () => ({
@@ -138,10 +134,10 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-// generateVideoThumbnails reaches expo-video-thumbnails through a dynamic
-// `await import(...)`, which jest's CJS VM rejects outright ("A dynamic import
-// callback was invoked without --experimental-vm-modules") — so mocking
-// expo-video-thumbnails is not enough, the call site has to be replaced. Every
+// generateVideoThumbnails reaches expo-video and expo-image-manipulator through
+// a dynamic `await import(...)`, which jest's CJS VM rejects outright ("A
+// dynamic import callback was invoked without --experimental-vm-modules") — so
+// mocking those modules is not enough, the call site has to be replaced. Every
 // form that edits videos runs this on mount. The rest of the module is real.
 jest.mock("@/src/common/utils/YouTubeUtils", () => ({
   ...jest.requireActual("@/src/common/utils/YouTubeUtils"),
