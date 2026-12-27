@@ -1,6 +1,9 @@
 import { FC } from "react";
 import { IVideoReference } from "@/src/pattern/types/IPatternList";
-import { extractYouTubeVideoId } from "@/src/common/utils/YouTubeUtils";
+import {
+  extractYouTubeVideoId,
+  youTubeClipParams,
+} from "@/src/common/utils/YouTubeUtils";
 
 export type YouTubeVideoItemProps = {
   videoRef: IVideoReference;
@@ -23,8 +26,13 @@ const YouTubeVideoItem: FC<YouTubeVideoItemProps> = ({
   height = 200,
 }) => {
   const videoId = extractYouTubeVideoId(videoRef.value) ?? "";
-  const query =
-    videoRef.startTime != null ? `?start=${videoRef.startTime}` : "";
+  const params = new URLSearchParams(
+    Object.entries(youTubeClipParams(videoRef) ?? {}).map(([key, value]) => [
+      key,
+      String(value),
+    ]),
+  ).toString();
+  const query = params ? `?${params}` : "";
   return (
     <iframe
       title={videoRef.value}

@@ -11,7 +11,7 @@ import {
 import PlusButton from "@/src/common/components/PlusButton";
 import { Button, Icon, Tappable } from "@/src/common/ui";
 import { IVideoReference } from "@/src/pattern/types/IPatternList";
-import { formatTime } from "@/src/common/utils/TImeUtils";
+import { formatClip } from "@/src/common/utils/TImeUtils";
 import { MAX_VIDEOS } from "@/src/anonymize/jobs/replaceVideo";
 
 export type PatternVideosProps = {
@@ -96,8 +96,8 @@ const PatternVideos: React.FC<PatternVideosProps> = ({
             color={theme.colors.primary}
           />
           <Text style={styles.urlPlaceholderText} numberOfLines={2}>
-            {ref.startTime != null
-              ? formatTime(ref.startTime)
+            {ref.startTime != null || ref.endTime != null
+              ? formatClip(ref.startTime, ref.endTime)
               : t("onlineVideo")}
           </Text>
         </View>

@@ -1,3 +1,4 @@
+import { validEndTime } from "@/src/common/utils/TImeUtils";
 import { isDance } from "@/src/pattern/types/Dance";
 import { MAX_SUGGESTIONS_PER_DAY } from "@/src/pattern/suggestions/suggestions";
 import {
@@ -114,6 +115,9 @@ function normalizeVideoRefs(
     ) {
       ref.startTime = entry.startTime;
     }
+    // Likewise an end time that isn't after the start: the video plays to its end.
+    const endTime = validEndTime(ref.startTime, entry.endTime);
+    if (endTime !== undefined) ref.endTime = endTime;
     // Provenance is kept only when well-formed; the video itself is fine either way.
     if (entry.generated !== undefined) {
       const g = entry.generated;

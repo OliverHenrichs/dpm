@@ -653,6 +653,40 @@ describe("validateExportData", () => {
       expect(video.startTime).toBeUndefined();
     });
 
+    it("keeps an end time after the start and drops one before it (#145)", () => {
+      const result = validateExportData(
+        fileWithList(
+          baseList({
+            patterns: [
+              {
+                ...createTestPattern(TYPE.id, { id: 1 }),
+                videoRefs: [
+                  {
+                    type: "url",
+                    value: "https://youtu.be/a",
+                    startTime: 90,
+                    endTime: 130,
+                  },
+                  {
+                    type: "url",
+                    value: "https://youtu.be/b",
+                    startTime: 90,
+                    endTime: 60,
+                  },
+                ],
+              },
+            ],
+          }),
+        ),
+      );
+
+      const [kept, dropped] =
+        result.data!.patternLists[0].patterns[0].videoRefs;
+      expect(kept.endTime).toBe(130);
+      expect(dropped.value).toBe("https://youtu.be/b");
+      expect(dropped.endTime).toBeUndefined();
+    });
+
     it("defaults an unknown modifier position rather than rejecting it", () => {
       const result = validateExportData(
         fileWithList(

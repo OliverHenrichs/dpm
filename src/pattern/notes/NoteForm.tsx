@@ -103,14 +103,7 @@ const NoteForm: React.FC<NoteFormProps> = ({
     addVideos(uris.map((value) => ({ type: "local", value })));
   };
 
-  const addUrl = (url: string, startTime?: number) =>
-    addVideos([
-      {
-        type: "url",
-        value: url,
-        ...(startTime !== undefined && { startTime }),
-      },
-    ]);
+  const addUrl = (ref: IVideoReference) => addVideos([ref]);
 
   const setPosition = (position: ModifierPosition) =>
     setDraft(({ position: current, ...rest }) =>

@@ -133,6 +133,51 @@ describe("figureChanges", () => {
     ]);
   });
 
+  it("shows a new end time as its own change of the same video (#145)", () => {
+    const lines = changes({
+      videoRefs: [{ ...video("https://youtu.be/tuck", 12), endTime: 30 }],
+    });
+    expect(lines).toEqual([
+      expect.objectContaining({
+        id: "videoEnd:https://youtu.be/tuck",
+        kind: "videoEnd",
+        url: "https://youtu.be/tuck",
+        to: 30,
+      }),
+    ]);
+    expect(applyFigureChanges(sugarTuck, lines).videoRefs).toEqual([
+      {
+        type: "url",
+        value: "https://youtu.be/tuck",
+        startTime: 12,
+        endTime: 30,
+      },
+    ]);
+  });
+
+  it("drops an end time that a new start time passes", () => {
+    const current: IPattern = {
+      ...sugarTuck,
+      videoRefs: [{ ...video("https://youtu.be/tuck", 12), endTime: 30 }],
+    };
+    const lines = changes(
+      { videoRefs: [{ ...video("https://youtu.be/tuck", 40), endTime: 30 }] },
+      current,
+      suggestedPattern(current),
+    );
+    // The suggestion arrives without the end, which no longer fits.
+    expect(ids(lines)).toEqual([
+      "videoStart:https://youtu.be/tuck",
+      "videoEnd:https://youtu.be/tuck",
+    ]);
+    expect(applyFigureChanges(current, [lines[0]]).videoRefs).toEqual([
+      video("https://youtu.be/tuck", 40),
+    ]);
+    expect(applyFigureChanges(current, lines).videoRefs).toEqual([
+      video("https://youtu.be/tuck", 40),
+    ]);
+  });
+
   it("leaves out what the figure already has", () => {
     const current = {
       ...sugarTuck,

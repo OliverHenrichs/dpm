@@ -301,14 +301,8 @@ const EditPatternForm: React.FC<EditPatternFormProps> = ({
     }
   };
 
-  const handleAddUrlVideo = (url: string, startTime?: number) => {
-    const newRef: IVideoReference = {
-      type: "url",
-      value: url,
-      ...(startTime !== undefined && { startTime }),
-    };
+  const handleAddUrlVideo = (newRef: IVideoReference) =>
     applyVideoAdd([newRef]);
-  };
 
   const applyVideoAdd = (newRefs: IVideoReference[]) => {
     if (selectedModifierId === null) {

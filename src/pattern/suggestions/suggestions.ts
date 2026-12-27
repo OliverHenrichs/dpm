@@ -1,3 +1,4 @@
+import { validEndTime } from "@/src/common/utils/TImeUtils";
 import {
   normalizeRhythm,
   rhythmMatchesCounts,
@@ -84,10 +85,11 @@ export function receivesSuggestions(
 function onlineVideos(refs: IVideoReference[] | undefined): IVideoReference[] {
   return (refs ?? [])
     .filter((ref) => ref.type === "url")
-    .map(({ type, value, startTime, generated }) => ({
+    .map(({ type, value, startTime, endTime, generated }) => ({
       type,
       value,
       ...(typeof startTime === "number" && { startTime }),
+      ...(typeof endTime === "number" && { endTime }),
       // Where it came from (anonymized), so the list owner can see it; never the transcript.
       ...(generated && {
         generated: { method: generated.method, createdAt: generated.createdAt },
@@ -154,12 +156,18 @@ export function asVideoRefs(raw: unknown): IVideoReference[] {
     .slice(0, MAX_VIDEOS)
     .map((v) => {
       const generated = asGenerated(v.generated);
+      const startTime =
+        typeof v.startTime === "number" &&
+        Number.isFinite(v.startTime) &&
+        v.startTime >= 0
+          ? v.startTime
+          : undefined;
+      const endTime = validEndTime(startTime, v.endTime);
       return {
         type: "url" as const,
         value: v.value as string,
-        ...(typeof v.startTime === "number" &&
-          Number.isFinite(v.startTime) &&
-          v.startTime >= 0 && { startTime: v.startTime }),
+        ...(startTime !== undefined && { startTime }),
+        ...(endTime !== undefined && { endTime }),
         ...(generated && { generated }),
       };
     });
