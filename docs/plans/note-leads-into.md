@@ -43,7 +43,7 @@ on. Phase 2 lets a note say **where it can lead**, shows that on the figures it 
 ### Often next in sequences
 
 - After a figure step, **Often next** also offers the figures its notes lead into, after the ones
-  from other sequences, still at most five. The ones from notes say so ("from a note").
+  from other sequences (Oliver, 2026-12-27), still at most five. The ones from notes say so ("from a note").
 
 ### Search
 
@@ -110,11 +110,6 @@ interface INoteTarget {
    (`figure-notes.md`, `sequences.md`, glossary). The last PR deletes this plan.
 
 DPM (Dev) needs no rebuild: no native code changes.
-
-## Questions for Oliver
-
-1. **Often next**: note targets after the sequence history (proposed), or mixed in by how often
-   they appear?
 
 ## Left out of phase 2
 
