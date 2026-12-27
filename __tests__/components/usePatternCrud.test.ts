@@ -918,4 +918,89 @@ describe("usePatternCrud", () => {
       expect(ok).toBe(false);
     });
   });
+
+  describe("figure notes", () => {
+    const note = (id: string, text?: string) => ({
+      id,
+      ...(text !== undefined && { text }),
+      videoRefs: [],
+    });
+
+    it("adds a cleaned note with a date, and keeps that date on an edit", async () => {
+      const { result, list } = await mountCrud([pattern(1)]);
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.saveNote(1, {
+          ...note("n1", "  Lean back  "),
+          tags: [" Course 3 ", "course 3"],
+        });
+      });
+      expect(ok).toBe(true);
+      let [stored] = await storedPatterns(list.id);
+      expect(stored.notes).toHaveLength(1);
+      expect(stored.notes![0]).toMatchObject({
+        id: "n1",
+        text: "Lean back",
+        tags: ["Course 3"],
+      });
+      const createdAt = stored.notes![0].createdAt;
+      expect(typeof createdAt).toBe("number");
+
+      await act(async () => {
+        ok = await result.current.saveNote(1, {
+          ...note("n1", "Lean back into a ride"),
+          createdAt: 1,
+        });
+      });
+      expect(ok).toBe(true);
+      [stored] = await storedPatterns(list.id);
+      expect(stored.notes).toHaveLength(1);
+      expect(stored.notes![0].text).toBe("Lean back into a ride");
+      expect(stored.notes![0].createdAt).toBe(createdAt);
+    });
+
+    it("refuses an empty note, an unknown figure and a read-only list", async () => {
+      const { result } = await mountCrud([pattern(1)]);
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.saveNote(1, note("n1", "   "));
+      });
+      expect(ok).toBe(false);
+      await act(async () => {
+        ok = await result.current.saveNote(99, note("n1", "Text"));
+      });
+      expect(ok).toBe(false);
+
+      const readonly = await mountCrud([pattern(1)], { readonly: true });
+      await act(async () => {
+        ok = await readonly.result.current.saveNote(1, note("n1", "Text"));
+      });
+      expect(ok).toBe(false);
+    });
+
+    it("deletes a note, and the key with the last one", async () => {
+      const { result, list } = await mountCrud([
+        pattern(1, { notes: [note("a", "A"), note("b", "B")] }),
+      ]);
+
+      await act(async () => {
+        await result.current.deleteNote(1, "a");
+      });
+      let [stored] = await storedPatterns(list.id);
+      expect(stored.notes!.map((n) => n.id)).toEqual(["b"]);
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.deleteNote(1, "missing");
+      });
+      expect(ok).toBe(false);
+
+      await act(async () => {
+        await result.current.deleteNote(1, "b");
+      });
+      [stored] = await storedPatterns(list.id);
+      expect("notes" in stored).toBe(false);
+    });
+  });
 });

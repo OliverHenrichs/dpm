@@ -118,3 +118,50 @@ export function textMatch(
   }
   return undefined;
 }
+
+/**
+ * A note as it is saved: text trimmed and cut to `MAX_NOTE_TEXT`, at most `MAX_NOTE_VIDEOS`
+ * videos, tags trimmed and each once (ignoring case), and every empty key left out. Undefined
+ * when it has neither text nor a video, so it cannot be saved.
+ */
+export function cleanNote(note: IFigureNote): IFigureNote | undefined {
+  const text = note.text?.trim().slice(0, MAX_NOTE_TEXT).trim();
+  const seen = new Set<string>();
+  const tags = (note.tags ?? [])
+    .map((tag) => tag.trim())
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (!tag || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  const cleaned: IFigureNote = {
+    id: note.id,
+    ...(text && { text }),
+    videoRefs: note.videoRefs.slice(0, MAX_NOTE_VIDEOS),
+    ...(note.position && { position: note.position }),
+    ...(tags.length > 0 && { tags }),
+    ...(note.createdAt && { createdAt: note.createdAt }),
+  };
+  return isKeepableNote(cleaned) ? cleaned : undefined;
+}
+
+/**
+ * Every tag the figure carries, its own first and then its notes', each once (ignoring case, the
+ * first spelling kept). What the tag filter, the tag pickers and the tag counts read, so a
+ * figure counts for a tag one of its notes has.
+ */
+export function allTagsOf(pattern: Pick<IPattern, "tags" | "notes">): string[] {
+  const seen = new Set<string>();
+  const tags: string[] = [];
+  for (const tag of [
+    ...(pattern.tags ?? []),
+    ...(pattern.notes ?? []).flatMap((note) => note.tags ?? []),
+  ]) {
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+  }
+  return tags;
+}

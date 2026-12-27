@@ -40,7 +40,7 @@ works offline and stays on the phone unless the user shares it.
   in use asks where its figures go: another level or _No level_. The last level cannot go. An
   untouched list keeps the built-in names in the app's language.
 - A list's **tags** are listed in its settings (editing only), by name, each with how many
-  figures carry it; folded, the section says how many tags there are. Tags are one tag whatever
+  figures carry it (a note's tags count for its figure); folded, the section says how many tags there are. Tags are one tag whatever
   their case ("Basic" and "basic"). A tag can be **renamed**; renaming it to another tag's name
   asks first, then **merges** the two, and a figure that had both keeps the tag once. Changing
   only the case renames without asking. **Deleting** a tag asks first, naming how many figures
@@ -73,9 +73,9 @@ works offline and stays on the phone unless the user shares it.
 - **Videos** are local files (copied into the app's storage, so the system cannot clear them) or
   links with an optional start time. Thumbnails show in the form and in the details.
 - A row shows the figure's type, level and number of videos. Tapping it expands the details:
-  description, videos, prerequisites, what it builds into, tags and modifiers.
+  description, videos, notes, prerequisites, what it builds into, tags and modifiers.
 - **Compact list** (a setting) puts each figure on one line, its type a coloured dot.
-- **Deleting a figure** asks first and removes it from every other figure's prerequisites. If
+- **Deleting a figure** asks first (saying how many notes go with it) and removes it from every other figure's prerequisites. If
   sequences use it, the question names them, and its steps there become free steps.
 - The List tab's other segments are **Modifiers** (below) and **Sequences**, named runs of the
   list's figures in dancing order ([sequences](sequences.md)).

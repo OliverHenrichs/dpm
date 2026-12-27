@@ -183,6 +183,19 @@ describe("usePatternFilter", () => {
       expect(result.current.filteredPatterns).toHaveLength(1);
     });
 
+    it("counts a tag one of the figure's notes has", () => {
+      const patterns = [
+        pattern(1, {
+          tags: [],
+          notes: [{ id: "n", text: "Ride", videoRefs: [], tags: ["Course 3"] }],
+        }),
+      ];
+
+      const { result } = filterWith(patterns, { tags: ["course 3"] });
+
+      expect(result.current.filteredPatterns).toHaveLength(1);
+    });
+
     it("excludes a pattern with no tags", () => {
       const { result } = filterWith([pattern(1, { tags: [] })], {
         tags: ["basic"],

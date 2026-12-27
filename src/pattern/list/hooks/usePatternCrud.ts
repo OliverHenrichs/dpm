@@ -4,6 +4,7 @@ import {
 } from "@/src/anonymize/jobs/replaceVideo";
 import { useCallback, useMemo } from "react";
 import {
+  IFigureNote,
   IModifier,
   IPattern,
   IPatternList,
@@ -36,6 +37,7 @@ import {
   LevelMoves,
   TypeMoves,
 } from "@/src/pattern/list/typeMoves";
+import { cleanNote, MAX_NOTES } from "@/src/pattern/notes/notes";
 import {
   applyTagEdits,
   NO_TAG_EDITS,
@@ -67,6 +69,14 @@ export interface PatternCrud {
    */
   saveSequence: (sequence: ISequence) => Promise<boolean>;
   deleteSequence: (sequenceId: string) => Promise<boolean>;
+  /**
+   * Adds the note to the figure, or replaces the one with its id (keeping when it was added), as
+   * `cleanNote` makes it. False for a read-only list, an unknown figure, a note with neither text
+   * nor a video, or a new one past `MAX_NOTES`.
+   */
+  saveNote: (patternId: number, note: IFigureNote) => Promise<boolean>;
+  /** Removes the note from the figure; the key goes with the last one. */
+  deleteNote: (patternId: number, noteId: string) => Promise<boolean>;
   /** The new type, or null for a read-only list, a blank name or one already used. */
   addPatternType: (name: string) => Promise<PatternType | null>;
   /** Recolours one type (the Map's legend); false for a read-only list or an unknown type. */
@@ -343,6 +353,53 @@ export function usePatternCrud(): PatternCrud {
     [activeList, isReadonly, sequences, updateActiveList],
   );
 
+  const saveNote = useCallback(
+    async (patternId: number, note: IFigureNote) => {
+      if (isReadonly) return false;
+      const pattern = patterns.find((p) => p.id === patternId);
+      const cleaned = cleanNote(note);
+      if (!pattern || !cleaned) return false;
+      const notes = pattern.notes ?? [];
+      const existing = notes.find((n) => n.id === cleaned.id);
+      if (!existing && notes.length >= MAX_NOTES) return false;
+      const saved: IFigureNote = {
+        ...cleaned,
+        createdAt: existing?.createdAt ?? cleaned.createdAt ?? Date.now(),
+      };
+      const nextNotes = existing
+        ? notes.map((n) => (n.id === saved.id ? saved : n))
+        : [...notes, saved];
+      await commitPatterns(
+        patterns.map((p) =>
+          p.id === patternId ? { ...p, notes: nextNotes } : p,
+        ),
+      );
+      return true;
+    },
+    [isReadonly, patterns, commitPatterns],
+  );
+
+  const deleteNote = useCallback(
+    async (patternId: number, noteId: string) => {
+      if (isReadonly) return false;
+      const pattern = patterns.find((p) => p.id === patternId);
+      if (!pattern?.notes?.some((n) => n.id === noteId)) return false;
+      const { notes: _notes, ...rest } = pattern;
+      const remaining = pattern.notes.filter((n) => n.id !== noteId);
+      await commitPatterns(
+        patterns.map((p) =>
+          p.id === patternId
+            ? remaining.length > 0
+              ? { ...rest, notes: remaining }
+              : rest
+            : p,
+        ),
+      );
+      return true;
+    },
+    [isReadonly, patterns, commitPatterns],
+  );
+
   const addPatternType = useCallback(
     async (name: string) => {
       const slug = normalizeSlug(name);
@@ -433,6 +490,8 @@ export function usePatternCrud(): PatternCrud {
     deleteModifier,
     saveSequence,
     deleteSequence,
+    saveNote,
+    deleteNote,
     addPatternType,
     setPatternTypeColor,
     setLaneOrder,

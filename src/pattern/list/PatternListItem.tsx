@@ -219,12 +219,15 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
         visible={showConfirmDelete}
         title={t("deletePattern")}
         message={
-          usedIn.length > 0
+          (usedIn.length > 0
             ? t("deletePatternInSequences", {
                 name: pattern.name,
                 sequences: usedIn.map((s) => s.name).join(", "),
               })
-            : t("deletePatternConfirm", { name: pattern.name })
+            : t("deletePatternConfirm", { name: pattern.name })) +
+          (pattern.notes?.length
+            ? " " + t("deletePatternNotes", { count: pattern.notes.length })
+            : "")
         }
         closeLabel={t("cancel")}
         onClose={() => setShowConfirmDelete(false)}

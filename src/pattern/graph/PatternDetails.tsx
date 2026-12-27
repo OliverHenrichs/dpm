@@ -24,6 +24,7 @@ import {
 import VideoCarousel from "@/src/common/components/VideoCarousel";
 import ModifierPillStrip from "@/src/pattern/list/ModifierPillStrip";
 import TranscriptSheet from "@/src/transcribe/components/TranscriptSheet";
+import FigureNotes from "@/src/pattern/notes/FigureNotes";
 import { effectiveVariant } from "@/src/pattern/types/VariantOverrides";
 
 type PatternDetailsProps = {
@@ -167,6 +168,7 @@ const PatternDetails: React.FC<PatternDetailsProps> = ({
         }
         onClose={() => setTranscriptOf(null)}
       />
+      <FigureNotes pattern={selectedPattern} />
       <View style={styles.patternDetailsRow}>
         <View style={styles.patternDetailsCol}>
           <Text style={styles.label}>{t("counts")}:</Text>

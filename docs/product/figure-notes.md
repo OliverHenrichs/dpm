@@ -31,7 +31,22 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 
 - A note belongs to one figure: text and/or up to 10 videos, optionally where in the figure
   (_Entry_, _During_, _Exit_), the list's tags and the date it was added. A note with neither text
-  nor a video is never kept. At most 50 per figure. Deleting a figure deletes its notes.
+  nor a video is never kept. At most 50 per figure.
+- The details (List tab and Map) have a **Notes** section after the videos. Without notes it
+  explains what notes are for and offers _Add a note_; with notes its heading counts them, has
+  _+ Note_, and lists them newest first: the first video's still, up to three lines of text, then
+  where, when and how many videos.
+- **Tapping a note** opens it ("On Slingshot"): its videos, its text, where, when and its tags,
+  with _Edit_, _Delete_ (asks first) and _Close_.
+- The **note form** has videos (as the figure form's), text (up to 2000 characters), where in the
+  figure and tags. A new note starts with the figure's tags. _Save note_ waits until the note has
+  text or a video, and says so. Editing keeps the date the note was added.
+- **Tags** on notes count as the figure's: the tag filter finds a figure by a note's tag, the tag
+  pickers offer them, and the list settings count, rename and delete them on notes too (a note
+  left with no tags loses the key).
+- **Deleting a figure** deletes its notes; the question says how many.
+- A **read-only** list shows notes, without _Add_, _Edit_ or _Delete_, and hides the section
+  when the figure has none.
 - Notes and other names come along in **exports** (a note's videos as a figure's: files only in
   an export with videos, transcripts only when chosen; a note left with nothing is dropped) and
   in **published** lists (only links, no transcripts, and not when a note was added; a note whose
@@ -48,18 +63,19 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 | A published or followed list keeps only web videos on notes, and no note dates        | `__tests__/unit/publishedContent.test.ts`, `validateSharedList.test.ts`     |
 | A suggestion never carries notes or other names, and accepting one keeps the figure's | `__tests__/unit/suggestions.test.ts`, `figureEdits.test.ts`                 |
 | The name filter matches name, other names and note text, and the row says which       | `__tests__/components/patternFilterAndSort.test.ts`, `PatternList.test.tsx` |
+| A saved note is cleaned, keeps its date when edited, and goes with its last key       | `__tests__/components/usePatternCrud.test.ts`, `figureNotes.test.ts`        |
+| A note's tags count for its figure, and tag edits reach them                          | `patternFilterAndSort.test.ts`, `tagEdits.test.ts`, `figureNotes.test.ts`   |
+| A read-only list shows notes without changing them                                    | `__tests__/components/FigureNotes.test.tsx`                                 |
 
 ## Not built yet
 
-Planned in [`docs/plans/figure-notes.md`](../plans/figure-notes.md): adding, opening, editing and
-deleting notes (the details' _Notes_ section and the note form), tags on notes in the tag filter
-and the list settings, _Make it a modifier_ and _Make it a figure_, and the video tools on a
-note's videos. Until then notes only arrive through an import. Later phases of #186: _Leads
-into_, modifier groups, connections on the Map.
+Planned in [`docs/plans/figure-notes.md`](../plans/figure-notes.md): _Make it a modifier_ and
+_Make it a figure_, and the video tools (trim, anonymize, transcribe) on a note's videos. Later
+phases of #186: _Leads into_, modifier groups, connections on the Map.
 
 ## Code
 
-`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`), the
+`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`), `saveNote` and `deleteNote` in `usePatternCrud`, the
 importer's repairs in `src/pattern/data/validation/normalizeList.ts`.
 
 ## Decisions

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { IPattern } from "@/src/pattern/types/IPatternList";
-import { textMatch } from "@/src/pattern/notes/notes";
+import { allTagsOf, textMatch } from "@/src/pattern/notes/notes";
 import { PatternFilter } from "@/src/pattern/filter/components/PatternFilterBottomSheet";
 
 /**
@@ -41,8 +41,10 @@ export function usePatternFilter(patterns: IPattern[], filter: PatternFilter) {
 
       // Tags filter - pattern must have ALL selected tags
       if (filter.tags.length > 0) {
+        // A tag one of the figure's notes carries counts as the figure's.
+        const tags = allTagsOf(pattern);
         const hasAllTags = filter.tags.every((tag) =>
-          pattern.tags.some(
+          tags.some(
             (patternTag) => patternTag.toLowerCase() === tag.toLowerCase(),
           ),
         );

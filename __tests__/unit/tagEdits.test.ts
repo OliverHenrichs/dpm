@@ -102,4 +102,26 @@ describe("tag edits", () => {
     expect(result[0]).toBe(patterns[0]);
     expect(result[2]).toEqual({ ...patterns[2], tags: ["Drop"] });
   });
+
+  it("edits notes' tags too, and drops the key when a note has none left", () => {
+    const withNotes = [
+      createTestPattern("push", {
+        id: 5,
+        tags: [],
+        notes: [
+          { id: "a", text: "A", videoRefs: [], tags: ["Spin", "Dip"] },
+          { id: "b", text: "B", videoRefs: [], tags: ["spin"] },
+        ],
+      }),
+    ];
+    const [result] = applyTagEdits(
+      withNotes,
+      addTagEdit(NO_TAG_EDITS, "Spin", null),
+    );
+    expect(result.notes![0].tags).toEqual(["Dip"]);
+    expect("tags" in result.notes![1]).toBe(false);
+    expect(applyTagEdits(withNotes, addTagEdit(NO_TAG_EDITS, "x", "y"))).toBe(
+      withNotes,
+    );
+  });
 });

@@ -1,7 +1,11 @@
 import {
+  allTagsOf,
   cleanAlsoCalled,
+  cleanNote,
   mapNoteVideos,
   MAX_ALSO_CALLED,
+  MAX_NOTE_TEXT,
+  MAX_NOTE_VIDEOS,
   textMatch,
 } from "@/src/pattern/notes/notes";
 import { IFigureNote, IVideoReference } from "@/src/pattern/types/IPatternList";
@@ -94,5 +98,50 @@ describe("mapNoteVideos", () => {
     ).not.toHaveProperty("notes");
     const plain: { name: string; notes?: IFigureNote[] } = { name: "Whip" };
     expect(mapNoteVideos(plain, none)).toBe(plain);
+  });
+});
+
+describe("cleanNote", () => {
+  it("trims text and tags, keeps each tag once, and leaves empty keys out", () => {
+    expect(
+      cleanNote({
+        id: "n",
+        text: "  Ride  ",
+        videoRefs: [],
+        tags: [" Course ", "course", " "],
+      }),
+    ).toEqual({ id: "n", text: "Ride", videoRefs: [], tags: ["Course"] });
+    expect(
+      cleanNote({ id: "n", text: "", videoRefs: [online], tags: [] }),
+    ).toEqual({ id: "n", videoRefs: [online] });
+  });
+
+  it("cuts long text and too many videos", () => {
+    const cleaned = cleanNote({
+      id: "n",
+      text: "x".repeat(MAX_NOTE_TEXT + 10),
+      videoRefs: Array(MAX_NOTE_VIDEOS + 2).fill(online),
+    })!;
+    expect(cleaned.text).toHaveLength(MAX_NOTE_TEXT);
+    expect(cleaned.videoRefs).toHaveLength(MAX_NOTE_VIDEOS);
+  });
+
+  it("is undefined with neither text nor a video", () => {
+    expect(cleanNote({ id: "n", text: "   ", videoRefs: [] })).toBeUndefined();
+  });
+});
+
+describe("allTagsOf", () => {
+  it("lists the figure's tags, then its notes', each once ignoring case", () => {
+    expect(
+      allTagsOf({
+        tags: ["Course 1", "Spin"],
+        notes: [
+          { id: "a", text: "A", videoRefs: [], tags: ["spin", "Festival"] },
+          { id: "b", text: "B", videoRefs: [] },
+        ],
+      }),
+    ).toEqual(["Course 1", "Spin", "Festival"]);
+    expect(allTagsOf({ tags: [] })).toEqual([]);
   });
 });
