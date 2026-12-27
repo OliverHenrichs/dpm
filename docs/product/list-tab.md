@@ -23,7 +23,7 @@ the same on all three segments: Figures, Modifiers and Sequences. What the segme
   counts. Types follow the list's order, levels the list's order (easiest first), and figures
   without a value come last. A figure whose level the list no longer has counts as no level.
 - **Figures** filter by name or text (a figure's name, its other names and its notes' text,
-  [figure-notes.md](figure-notes.md)), type, level, exact counts and tags. The same filter applies
+  [figure-notes.md](figure-notes.md)), type, level, exact counts and tags (a figure's or one of its notes'). The same filter applies
   to the List and the Map.
 - **Modifiers** sort by name, position or date added (the default: the order they were made). By
   position they follow dancing order (_Entry_, _During_, _Exit_) under a header for each. They

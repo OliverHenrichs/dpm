@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { allTagsOf } from "@/src/pattern/notes/notes";
 import { router, useLocalSearchParams } from "expo-router";
 import { clearNewVideo, newVideoFor } from "@/src/videoLinks/newVideoHandoff";
 import { Modal, Text, View } from "react-native";
@@ -427,7 +428,7 @@ const PatternListManager = () => {
             openTags={listSettingsOnTags}
             typeUsage={countPatternsByType(patterns)}
             levelUsage={countPatternsByLevel(patterns)}
-            figureTags={patterns.map((pattern) => pattern.tags)}
+            figureTags={patterns.map(allTagsOf)}
             onSaveList={async (list, typeMoves, levelMoves, tagEdits) => {
               await saveList(list, typeMoves, levelMoves, tagEdits);
               setIsEditingList(false);

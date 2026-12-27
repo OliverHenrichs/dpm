@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { allTagsOf } from "@/src/pattern/notes/notes";
 import { View } from "react-native";
 import { Button } from "@/src/common/ui";
 import { StyleSheet } from "react-native-unistyles";
@@ -59,7 +60,7 @@ const PatternFilterBottomSheet: React.FC<PatternFilterBottomSheetProps> = ({
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();
     allPatterns.forEach((pattern) => {
-      pattern.tags.forEach((tag) => tagSet.add(tag));
+      allTagsOf(pattern).forEach((tag) => tagSet.add(tag));
     });
     return Array.from(tagSet).sort((a, b) =>
       a.toLowerCase().localeCompare(b.toLowerCase()),
