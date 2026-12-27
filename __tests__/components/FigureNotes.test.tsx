@@ -105,4 +105,56 @@ describe("FigureNotes", () => {
     );
     expect(screen.queryByText("Add a note")).toBeNull();
   });
+
+  it("makes a note a new modifier's variant of the figure", async () => {
+    const list = renderNotes({
+      notes: [{ id: "n", text: "Rotate on the spot", videoRefs: [] }],
+    });
+    fireEvent.press(await screen.findByText("Rotate on the spot"));
+    fireEvent.press(await screen.findByText("Make it a modifier"));
+
+    fireEvent.changeText(
+      await screen.findByLabelText("New modifier"),
+      "with a Rotation",
+    );
+    fireEvent.press(screen.getByText("Move to modifier"));
+
+    await waitFor(async () =>
+      expect("notes" in (await stored(list.id))[0]).toBe(false),
+    );
+    const [figure] = await stored(list.id);
+    expect(figure.modifierRefs).toEqual([
+      expect.objectContaining({
+        overrides: { description: "Rotate on the spot" },
+      }),
+    ]);
+  });
+
+  it("makes a note a figure, and keeps it when the form is cancelled", async () => {
+    const list = renderNotes({
+      notes: [{ id: "n", text: "Rotate on the spot", videoRefs: [] }],
+    });
+    fireEvent.press(await screen.findByText("Rotate on the spot"));
+    fireEvent.press(await screen.findByText("Make it a figure"));
+    expect(await screen.findByDisplayValue("Rotate on the spot")).toBeTruthy();
+    fireEvent.press(screen.getByText("Cancel"));
+    expect(await screen.findByText("Notes (1)")).toBeTruthy();
+
+    fireEvent.press(screen.getByText("Rotate on the spot"));
+    fireEvent.press(await screen.findByText("Make it a figure"));
+    fireEvent.changeText(
+      await screen.findByPlaceholderText("Figure Name"),
+      "Spot Turn",
+    );
+    fireEvent.press(screen.getByText("Save"));
+
+    await waitFor(async () => expect(await stored(list.id)).toHaveLength(2));
+    const [source, added] = await stored(list.id);
+    expect("notes" in source).toBe(false);
+    expect(added).toMatchObject({
+      name: "Spot Turn",
+      prerequisites: [1],
+      description: "Rotate on the spot",
+    });
+  });
 });

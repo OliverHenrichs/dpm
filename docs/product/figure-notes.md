@@ -44,6 +44,16 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 - **Tags** on notes count as the figure's: the tag filter finds a figure by a note's tag, the tag
   pickers offer them, and the list settings count, rename and delete them on notes too (a note
   left with no tags loses the key).
+- **Make it a modifier** (in a note's view): pick one of the list's attached modifiers, the
+  figure's own first, or name a new one with a position (the note's, else _During_). A name an
+  attached modifier already has, ignoring case, is that modifier. The note's videos go after the
+  figure's variant's videos, and its text after the variant's own description (or becomes it);
+  the variant is attached when the figure lacks it. The note goes. A modifier whose variant would
+  pass 10 videos can't be picked. Universal modifiers aren't offered: their videos are every
+  figure's, and their variants have no description of their own.
+- **Make it a figure**: opens the new-figure form with the note's videos, its text as the
+  description, its tags, the list's first type and this figure as its prerequisite. Saving adds
+  the figure and removes the note in one save; cancelling keeps the note.
 - **Deleting a figure** deletes its notes; the question says how many.
 - A **read-only** list shows notes, without _Add_, _Edit_ or _Delete_, and hides the section
   when the figure has none.
@@ -54,28 +64,29 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 
 ## Rules that must always hold
 
-| Rule                                                                                  | Guarded by                                                                  |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Other names are trimmed, each once ignoring case, never the figure's own, at most 10  | `__tests__/unit/figureNotes.test.ts`, `EditPatternForm.test.tsx`            |
-| A figure without other names or notes has neither key                                 | `__tests__/unit/ExportImportRoundTrip.test.ts`, `EditPatternForm.test.tsx`  |
-| A stored note has text or a video; import repairs ids, text, position and limits      | `__tests__/unit/ExportImportRoundTrip.test.ts`, `figureNotes.test.ts`       |
-| Notes, their transcripts and other names round-trip through export and import         | `__tests__/unit/ExportImportRoundTrip.test.ts`                              |
-| A published or followed list keeps only web videos on notes, and no note dates        | `__tests__/unit/publishedContent.test.ts`, `validateSharedList.test.ts`     |
-| A suggestion never carries notes or other names, and accepting one keeps the figure's | `__tests__/unit/suggestions.test.ts`, `figureEdits.test.ts`                 |
-| The name filter matches name, other names and note text, and the row says which       | `__tests__/components/patternFilterAndSort.test.ts`, `PatternList.test.tsx` |
-| A saved note is cleaned, keeps its date when edited, and goes with its last key       | `__tests__/components/usePatternCrud.test.ts`, `figureNotes.test.ts`        |
-| A note's tags count for its figure, and tag edits reach them                          | `patternFilterAndSort.test.ts`, `tagEdits.test.ts`, `figureNotes.test.ts`   |
-| A read-only list shows notes without changing them                                    | `__tests__/components/FigureNotes.test.tsx`                                 |
+| Rule                                                                                      | Guarded by                                                                  |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Other names are trimmed, each once ignoring case, never the figure's own, at most 10      | `__tests__/unit/figureNotes.test.ts`, `EditPatternForm.test.tsx`            |
+| A figure without other names or notes has neither key                                     | `__tests__/unit/ExportImportRoundTrip.test.ts`, `EditPatternForm.test.tsx`  |
+| A stored note has text or a video; import repairs ids, text, position and limits          | `__tests__/unit/ExportImportRoundTrip.test.ts`, `figureNotes.test.ts`       |
+| Notes, their transcripts and other names round-trip through export and import             | `__tests__/unit/ExportImportRoundTrip.test.ts`                              |
+| A published or followed list keeps only web videos on notes, and no note dates            | `__tests__/unit/publishedContent.test.ts`, `validateSharedList.test.ts`     |
+| A suggestion never carries notes or other names, and accepting one keeps the figure's     | `__tests__/unit/suggestions.test.ts`, `figureEdits.test.ts`                 |
+| The name filter matches name, other names and note text, and the row says which           | `__tests__/components/patternFilterAndSort.test.ts`, `PatternList.test.tsx` |
+| A saved note is cleaned, keeps its date when edited, and goes with its last key           | `__tests__/components/usePatternCrud.test.ts`, `figureNotes.test.ts`        |
+| A note's tags count for its figure, and tag edits reach them                              | `patternFilterAndSort.test.ts`, `tagEdits.test.ts`, `figureNotes.test.ts`   |
+| _Make it a modifier_ keeps a variant at 10 videos at most, and the note goes only with it | `__tests__/unit/convertNote.test.ts`, `usePatternCrud.test.ts`              |
+| _Make it a figure_ removes the note only when the new figure is saved                     | `usePatternCrud.test.ts`, `__tests__/components/FigureNotes.test.tsx`       |
+| A read-only list shows notes without changing them                                        | `__tests__/components/FigureNotes.test.tsx`                                 |
 
 ## Not built yet
 
-Planned in [`docs/plans/figure-notes.md`](../plans/figure-notes.md): _Make it a modifier_ and
-_Make it a figure_, and the video tools (trim, anonymize, transcribe) on a note's videos. Later
+Planned in [`docs/plans/figure-notes.md`](../plans/figure-notes.md): the video tools (trim, anonymize, transcribe) on a note's videos. Later
 phases of #186: _Leads into_, modifier groups, connections on the Map.
 
 ## Code
 
-`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`), `saveNote` and `deleteNote` in `usePatternCrud`, the
+`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`; `convertNote.ts` and `NoteToModifier.tsx`, _Make it a modifier_ and _Make it a figure_), `saveNote`, `deleteNote`, `noteToModifier` and `noteToFigure` in `usePatternCrud`, the
 importer's repairs in `src/pattern/data/validation/normalizeList.ts`.
 
 ## Decisions

@@ -39,6 +39,11 @@ import {
 } from "@/src/pattern/list/typeMoves";
 import { cleanNote, MAX_NOTES } from "@/src/pattern/notes/notes";
 import {
+  NoteModifierTarget,
+  refsWithNote,
+  withoutNote,
+} from "@/src/pattern/notes/convertNote";
+import {
   applyTagEdits,
   NO_TAG_EDITS,
   TagEdits,
@@ -77,6 +82,26 @@ export interface PatternCrud {
   saveNote: (patternId: number, note: IFigureNote) => Promise<boolean>;
   /** Removes the note from the figure; the key goes with the last one. */
   deleteNote: (patternId: number, noteId: string) => Promise<boolean>;
+  /**
+   * _Make it a modifier_: moves the note into the figure's variant of an attached modifier (a
+   * new one, or the list's of that name), its videos after the variant's and its text after
+   * its description, and removes the note. False for a read-only list, an unknown figure, note
+   * or modifier, a universal modifier, a blank name, or a variant that would pass `MAX_VIDEOS`.
+   */
+  noteToModifier: (
+    patternId: number,
+    noteId: string,
+    target: NoteModifierTarget,
+  ) => Promise<boolean>;
+  /**
+   * _Make it a figure_: adds [figure] (as `addPattern` does) and removes the note, in one save.
+   * False as `addPattern`, or for an unknown figure or note.
+   */
+  noteToFigure: (
+    patternId: number,
+    noteId: string,
+    figure: NewPattern,
+  ) => Promise<boolean>;
   /** The new type, or null for a read-only list, a blank name or one already used. */
   addPatternType: (name: string) => Promise<PatternType | null>;
   /** Recolours one type (the Map's legend); false for a read-only list or an unknown type. */
@@ -379,6 +404,87 @@ export function usePatternCrud(): PatternCrud {
     [isReadonly, patterns, commitPatterns],
   );
 
+  const noteToModifier = useCallback(
+    async (patternId: number, noteId: string, target: NoteModifierTarget) => {
+      if (!activeList || isReadonly) return false;
+      const pattern = patterns.find((p) => p.id === patternId);
+      const note = pattern?.notes?.find((n) => n.id === noteId);
+      if (!pattern || !note) return false;
+      let modifier: IModifier | undefined;
+      let nextModifiers = modifiers;
+      if ("modifierId" in target) {
+        modifier = modifiers.find((m) => m.id === target.modifierId);
+      } else {
+        const name = target.name.trim();
+        if (!name) return false;
+        // A name the list's attached modifiers already have is that modifier.
+        modifier = modifiers.find(
+          (m) => !m.universal && m.name.toLowerCase() === name.toLowerCase(),
+        );
+        if (!modifier) {
+          modifier = {
+            id: generateUUID(),
+            name,
+            position: target.position,
+            universal: false,
+            videoRefs: [],
+          };
+          nextModifiers = [...modifiers, modifier];
+        }
+      }
+      if (!modifier || modifier.universal) return false;
+      const refs = refsWithNote(pattern, note, modifier.id);
+      if (!refs) return false;
+      const updatedPatterns = patterns.map((p) =>
+        p.id === patternId
+          ? { ...withoutNote(p, noteId), modifierRefs: refs }
+          : p,
+      );
+      if (nextModifiers !== modifiers) {
+        // The list first: should the patterns' write fail, an unused modifier is left, never a
+        // variant of one that isn't there.
+        await updateActiveList(
+          { ...activeList, modifiers: nextModifiers },
+          updatedPatterns,
+        );
+        await updatePatterns(updatedPatterns);
+        return true;
+      }
+      await commitPatterns(updatedPatterns);
+      return true;
+    },
+    [
+      activeList,
+      isReadonly,
+      patterns,
+      modifiers,
+      updateActiveList,
+      updatePatterns,
+      commitPatterns,
+    ],
+  );
+
+  const noteToFigure = useCallback(
+    async (patternId: number, noteId: string, figure: NewPattern) => {
+      if (isReadonly || !figure.name.trim()) return false;
+      const source = patterns.find((p) => p.id === patternId);
+      if (!source?.notes?.some((n) => n.id === noteId)) return false;
+      const newPattern: IPattern = {
+        ...applyReplacements(figure),
+        id: nextPatternId(activeList, patterns),
+        createdAt: Date.now(),
+      };
+      await commitPatterns([
+        ...patterns.map((p) =>
+          p.id === patternId ? withoutNote(p, noteId) : p,
+        ),
+        newPattern,
+      ]);
+      return true;
+    },
+    [isReadonly, patterns, commitPatterns, activeList],
+  );
+
   const deleteNote = useCallback(
     async (patternId: number, noteId: string) => {
       if (isReadonly) return false;
@@ -492,6 +598,8 @@ export function usePatternCrud(): PatternCrud {
     deleteSequence,
     saveNote,
     deleteNote,
+    noteToModifier,
+    noteToFigure,
     addPatternType,
     setPatternTypeColor,
     setLaneOrder,
