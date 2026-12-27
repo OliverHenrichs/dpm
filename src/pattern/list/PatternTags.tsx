@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
+import type { ScrollViewInstance, ViewInstance } from "react-native";
 import { Chip } from "@/src/common/ui";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { RevealTextInput } from "@/src/common/components/reveal";
@@ -34,9 +35,9 @@ const PatternTags: React.FC<PatternTagsProps> = ({
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const [query, setQuery] = useState("");
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   // The picker sits low in the form; keep it all above the keyboard while searching.
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
 
   const { options, creatable } = tagOptions(
     allPatterns,

@@ -4,7 +4,7 @@ import {
   LayoutChangeEvent,
   Text,
   View,
-  ViewToken,
+  ListViewToken,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -39,7 +39,11 @@ export default function ReelPage({
   const current = reel.videos[index];
 
   const onViewableItemsChanged = useCallback(
-    ({ viewableItems }: { viewableItems: ViewToken<ReelVideo>[] }) => {
+    ({
+      viewableItems,
+    }: {
+      viewableItems: (ListViewToken & { item: ReelVideo })[];
+    }) => {
       if (viewableItems.length > 0) setIndex(viewableItems[0].index ?? 0);
     },
     [],

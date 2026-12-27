@@ -64,15 +64,12 @@ export function getYouTubeThumbnailUrl(videoId: string): string {
 /**
  * Generates display thumbnails for an array of IVideoReference entries.
  * - URL references: a YouTube thumbnail URL, a Vimeo one (asked of Vimeo), otherwise "".
- * - Local references: attempts to extract a video frame via expo-video-thumbnails.
+ * - Local references: a frame taken at 1 s by expo-video, saved as a JPEG file.
  * Returns a string[] of the same length as `videoRefs`.
  */
 export async function generateVideoThumbnails(
   videoRefs: { type: "url" | "local"; value: string }[],
 ): Promise<string[]> {
-  // Lazily import expo-video-thumbnails so it is only loaded when needed
-  // and the util stays test-friendly (tests don't have a native module for it).
-  const VideoThumbnails = await import("expo-video-thumbnails");
   const results: string[] = [];
   for (const ref of videoRefs) {
     if (ref.type === "url") {
@@ -88,10 +85,7 @@ export async function generateVideoThumbnails(
     }
     let pending = localThumbnails.get(ref.value);
     if (!pending) {
-      pending = VideoThumbnails.getThumbnailAsync(ref.value, {
-        time: 1000,
-        quality: 0.7,
-      }).then(({ uri }) => uri);
+      pending = takeLocalThumbnail(ref.value);
       rememberThumbnail(ref.value, pending);
     }
     try {
@@ -102,6 +96,31 @@ export async function generateVideoThumbnails(
     }
   }
   return results;
+}
+
+/**
+ * A frame of a local video, 1 s in, as a JPEG file. SDK 59 removed expo-video-thumbnails:
+ * expo-video gives the frame as a native image, and expo-image-manipulator writes it to a file,
+ * so callers keep a plain URI for `<Image source={{ uri }} />`. Both are imported lazily, so they
+ * load only when a local video needs a thumbnail.
+ */
+async function takeLocalThumbnail(videoUri: string): Promise<string> {
+  const { createVideoPlayer } = await import("expo-video");
+  const { ImageManipulator, SaveFormat } =
+    await import("expo-image-manipulator");
+  const player = createVideoPlayer(videoUri);
+  try {
+    const [frame] = await player.generateThumbnailsAsync(1);
+    if (!frame) throw new Error("No frame");
+    const image = await ImageManipulator.manipulate(frame).renderAsync();
+    const { uri } = await image.saveAsync({
+      compress: 0.7,
+      format: SaveFormat.JPEG,
+    });
+    return uri;
+  } finally {
+    player.release();
+  }
 }
 
 /**

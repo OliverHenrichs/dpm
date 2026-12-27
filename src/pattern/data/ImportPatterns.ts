@@ -153,7 +153,7 @@ async function tryAddLocalVideoRef(
     try {
       const newVideoUri = generateVideoUri(contextId);
       const file = new File(newVideoUri);
-      file.write(videoString, { encoding: "base64" });
+      await file.write(videoString, { encoding: "base64" });
       // Spread, not rebuilt: provenance (`generated`) must survive the trip.
       return { ...videoRef, type: "local", value: newVideoUri };
     } catch {

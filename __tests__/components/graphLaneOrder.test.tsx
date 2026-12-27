@@ -79,7 +79,7 @@ function gripOrder(): string[] {
 
 /** Where a view sits, from its slide. */
 const translateY = (style: unknown): number => {
-  const { transform } = StyleSheet.flatten(style) as {
+  const { transform } = StyleSheet.flatten(style as never) as {
     transform?: { translateY?: number }[];
   };
   return transform?.find((t) => t.translateY !== undefined)?.translateY ?? 0;

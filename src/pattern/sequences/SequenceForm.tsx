@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { Text, View } from "react-native";
+import type { ScrollViewInstance, TextInputInstance } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -111,7 +112,7 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
   const [hint, setHint] = useState<string | null>(null);
   const [addingVideo, setAddingVideo] = useState(false);
   const [markSession, setSession] = useState<MarkSession | null>(null);
-  const nameRef = useRef<TextInput>(null);
+  const nameRef = useRef<TextInputInstance>(null);
   /** A mark waits for the player's time; a second tap meanwhile must not mark the same step. */
   const markBusy = useRef(false);
 
@@ -144,7 +145,7 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
     [],
   );
   const playback = useSequencePlayback(steps);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const follow = useFollowStep(scrollRef, playback.current, playback.playing);
 
   const setVideo = (next: IVideoReference | undefined) => {

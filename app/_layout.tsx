@@ -109,7 +109,9 @@ function AppDrawer() {
             drawerContent={(props) => (
               <DrawerContent
                 navigation={props.navigation}
-                isOpen={getDrawerStatusFromState(props.state) === "open"}
+                isOpen={
+                  getDrawerStatusFromState(props.state, "closed") === "open"
+                }
               />
             )}
           >

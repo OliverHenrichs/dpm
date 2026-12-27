@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import BottomSheet from "@/src/common/components/BottomSheet";
@@ -42,7 +43,7 @@ const StepPicker: React.FC<StepPickerProps> = ({
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const [query, setQuery] = useState("");
-  const searchRef = useRef<View>(null);
+  const searchRef = useRef<ViewInstance>(null);
   const groups = stepPickerGroups(patterns, patternTypes, query);
   const shownHints = query.trim() ? [] : hints;
   const typeOf = (pattern: IPattern) =>

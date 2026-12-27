@@ -5,6 +5,7 @@ import React, {
   useRef,
 } from "react";
 import { Keyboard, ScrollView, ScrollViewProps, View } from "react-native";
+import type { ScrollViewInstance, ViewInstance } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
   RevealContext,
@@ -17,7 +18,7 @@ import {
 const KEYBOARD_WAIT_MS = 350;
 
 type RevealScrollViewProps = ScrollViewProps & {
-  ref?: React.Ref<ScrollView | null>;
+  ref?: React.Ref<ScrollViewInstance | null>;
 };
 
 /**
@@ -34,10 +35,10 @@ const RevealScrollView: React.FC<RevealScrollViewProps> = ({
   const { theme } = useUnistyles();
   const parent = useReveal();
   const { room, open, close } = useKeyboardRoom();
-  const scrollRef = useRef<ScrollView>(null);
-  useImperativeHandle(ref, () => scrollRef.current as ScrollView);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useImperativeHandle(ref, () => scrollRef.current as ScrollViewInstance);
   // Measured against, so a target's offset is in content coordinates.
-  const contentRef = useRef<View>(null);
+  const contentRef = useRef<ViewInstance>(null);
   const pending = useRef<RevealTarget | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

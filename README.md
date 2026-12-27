@@ -43,7 +43,7 @@ The full description of what the app does, area by area, is in
 | Styling | [react-native-unistyles](https://www.unistyl.es) 3 — every colour, spacing step and text style comes from the design tokens in `src/common/theme/tokens.ts` |
 | Graphics | [react-native-svg](https://github.com/software-mansion/react-native-svg) 15 |
 | Gestures & animation | [react-native-gesture-handler](https://docs.swmansion.com/react-native-gesture-handler) + [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated) — pan, pinch and node dragging all run on the UI thread |
-| Video | [expo-video](https://docs.expo.dev/versions/latest/sdk/video) + [expo-video-thumbnails](https://docs.expo.dev/versions/latest/sdk/video-thumbnails) |
+| Video | [expo-video](https://docs.expo.dev/versions/latest/sdk/video) (thumbnails saved with [expo-image-manipulator](https://docs.expo.dev/versions/latest/sdk/imagemanipulator)) |
 | Video processing | Local Expo modules in `modules/` (Kotlin): `video-anonymize` (AndroidX Media3 + LiteRT person tracking) and `audio-extract` |
 | On-device AI | [whisper.rn](https://github.com/mybigday/whisper.rn) (speech to text) + [llama.rn](https://github.com/mybigday/llama.rn) (suggestions) |
 | YouTube | [react-native-youtube-iframe](https://lonelycpp.github.io/react-native-youtube-iframe) |

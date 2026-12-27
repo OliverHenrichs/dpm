@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Modal, ScrollView, Text, View } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -122,7 +123,7 @@ const SequenceView: React.FC<{
   const { t } = useTranslation();
   const { activeList, patterns, patternTypes, modifiers } = usePatternCrud();
   const playback = useSequencePlayback(sequence.steps);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const follow = useFollowStep(scrollRef, playback.current, playback.playing);
   const video = sequence.video;
   const seeks = !!video && videoSeeks(video);

@@ -108,7 +108,7 @@ describe("agreeing to the terms of use before publishing", () => {
   });
 
   it("opens the full terms on the website", async () => {
-    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     renderShare();
     fireEvent.press(screen.getByText("Publish"));
     fireEvent.press(await screen.findByText("Read the terms"));

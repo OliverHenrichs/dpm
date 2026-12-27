@@ -11,9 +11,9 @@ import {
   Keyboard,
   TextInput,
   TextInputProps,
-  View,
   useWindowDimensions,
 } from "react-native";
+import type { TextInputInstance, ViewInstance } from "react-native";
 
 /*
  * Keeping a focused field above the keyboard.
@@ -28,7 +28,10 @@ import {
  */
 
 /** Something whose position in a container can be measured: a view or a text field. */
-export type RevealTarget = React.RefObject<Pick<View, "measureLayout"> | null>;
+export type RevealTarget = React.RefObject<Pick<
+  ViewInstance,
+  "measureLayout"
+> | null>;
 
 export type Reveal = {
   /**
@@ -104,7 +107,7 @@ export function useKeyboardRoom() {
 }
 
 type RevealTextInputProps = TextInputProps & {
-  ref?: React.Ref<TextInput | null>;
+  ref?: React.Ref<TextInputInstance | null>;
   /** What to keep in view with the field, such as a search and its results; the field alone if unset. */
   revealRef?: RevealTarget;
 };
@@ -120,8 +123,8 @@ export function RevealTextInput({
   onBlur,
   ...props
 }: RevealTextInputProps) {
-  const own = useRef<TextInput>(null);
-  useImperativeHandle(ref, () => own.current as TextInput);
+  const own = useRef<TextInputInstance>(null);
+  useImperativeHandle(ref, () => own.current as TextInputInstance);
   const { reveal, release } = useReveal();
   return (
     <TextInput

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Image, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { Button, Chip, ListRow, Tappable } from "@/src/common/ui";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
@@ -243,7 +244,7 @@ const EditPatternForm: React.FC<EditPatternFormProps> = ({
   // Save waits for a name; a tap on the greyed-out button says so and puts the cursor there.
   const canSave = !!newPattern.name.trim();
   const [showNameHint, setShowNameHint] = useState(false);
-  const nameInputRef = useRef<TextInput>(null);
+  const nameInputRef = useRef<TextInputInstance>(null);
   const explainMissingName = () => {
     setShowNameHint(true);
     nameInputRef.current?.focus();
