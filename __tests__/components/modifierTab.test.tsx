@@ -19,6 +19,7 @@ import {
   screen,
   waitFor,
 } from "@/utils/renderWithProviders";
+import { seedAsyncStorage } from "@/__mocks__/@react-native-async-storage/async-storage";
 
 const mockedPicker = ImagePicker.launchImageLibraryAsync as jest.MockedFunction<
   typeof ImagePicker.launchImageLibraryAsync
@@ -388,6 +389,24 @@ describe("EditModifierForm", () => {
 
       expect(saved().universal).toBe(false);
       expect(saved().videoRefs).toEqual([localVideo("file:///a.mp4")]);
+    });
+  });
+
+  describe("in compact mode", () => {
+    it("keeps each modifier to one line, its badges beside the buttons", async () => {
+      seedAsyncStorage({ "@compactList": "true" });
+      const { onEdit } = renderList([modifier("slow", { universal: true })]);
+
+      // The setting arrives from storage after the first render.
+      await waitFor(() =>
+        expect(screen.getByText("slow")).toHaveProp("numberOfLines", 1),
+      );
+      expect(screen.getByText("UNIVERSAL")).toBeOnTheScreen();
+
+      fireEvent.press(screen.getByLabelText("Edit Modifier"));
+      expect(onEdit).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "slow" }),
+      );
     });
   });
 });

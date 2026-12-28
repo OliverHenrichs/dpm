@@ -223,7 +223,8 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: variant === "card" ? theme.radius.lg : theme.radius.md,
     borderWidth: variant === "card" ? 1 : 0,
     borderColor: selected ? theme.colors.primary : theme.colors.border,
-    marginBottom: variant === "card" ? theme.space.sm : 0,
+    marginBottom:
+      variant === "card" ? (dense ? theme.space.xxs : theme.space.sm) : 0,
     backgroundColor: selected
       ? alpha(theme.colors.primary, 0.1)
       : variant === "card"

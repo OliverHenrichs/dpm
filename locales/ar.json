@@ -520,7 +520,7 @@
   "styleClipboard": "Clipboard",
   "styleClipboardHint": "كثيف ومنظم. مصمم لإدارة دورة.",
   "compactList": "قائمة مضغوطة",
-  "compactListDescription": "كل حركة في سطر واحد، ونوعها نقطة ملوّنة، مع مسافة أقل بين الصفوف.",
+  "compactListDescription": "كل عنصر في القائمة في سطر واحد، مع مسافة أقل بين الصفوف. نوع الحركة نقطة ملوّنة.",
   "noLevel": "بلا مستوى",
   "noDateSection": "التاريخ غير معروف",
   "noType": "بلا نوع",

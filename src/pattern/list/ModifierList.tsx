@@ -23,6 +23,7 @@ import {
 import { IModifier, IPattern } from "@/src/pattern/types/IPatternList";
 import { PatternType } from "@/src/pattern/types/PatternType";
 import ModifierListItem from "@/src/pattern/list/ModifierListItem";
+import { useThemeContext } from "@/src/common/components/ThemeContext";
 
 type ModifierListProps = {
   modifiers: IModifier[];
@@ -47,6 +48,7 @@ const ModifierList: React.FC<ModifierListProps> = ({
   onEditList,
 }) => {
   const { t } = useTranslation();
+  const { compactList } = useThemeContext();
   const [selectedModifier, setSelectedModifier] = useState<
     IModifier | undefined
   >(undefined);
@@ -93,6 +95,7 @@ const ModifierList: React.FC<ModifierListProps> = ({
               key={entry.key}
               title={t(modifierPositionKey(entry.position))}
               count={entry.count}
+              compact={compactList}
             />
           ) : (
             <ModifierListItem
