@@ -914,6 +914,7 @@
   "sequenceNoSteps": "Noch keine Schritte. Füge die Figuren in der Reihenfolge hinzu, in der du sie tanzt.",
   "sequenceFreeStep": "Freier Schritt",
   "sequenceOftenNext": "Oft als Nächstes",
+  "sequenceFromNote": "aus einer Notiz",
   "sequenceShowOnMap": "Folge zeigen",
   "sequenceShowNone": "Keine",
   "sequenceOnMap": "Folge: {{name}}",

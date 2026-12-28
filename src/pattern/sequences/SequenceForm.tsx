@@ -40,6 +40,7 @@ import {
   withMark,
   lastFigureId,
   nextStepHints,
+  noteStepHints,
 } from "@/src/pattern/sequences/sequences";
 import SequenceStepRow from "@/src/pattern/sequences/SequenceStepRow";
 import SequenceTotalsLine from "@/src/pattern/sequences/SequenceTotalsLine";
@@ -116,6 +117,13 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
   const markBusy = useRef(false);
 
   const steps = draft.steps;
+  // _Often next_ for the step picker: other sequences first, then the last figure's notes.
+  const hints = nextStepHints(
+    sequences,
+    lastFigureId(steps),
+    patterns,
+    draft.id,
+  );
   const setSteps = (next: ISequenceStep[]) => {
     setDraft((d) => ({ ...d, steps: next }));
     setHint(null);
@@ -489,12 +497,8 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
         visible={picking}
         patterns={patterns}
         patternTypes={patternTypes}
-        hints={nextStepHints(
-          sequences,
-          lastFigureId(steps),
-          patterns,
-          draft.id,
-        )}
+        hints={hints}
+        noteHints={noteStepHints(lastFigureId(steps), patterns, hints)}
         onClose={() => setPicking(false)}
         onPickFree={() => add(freeStep(), true)}
         onPickFigure={(pattern) =>

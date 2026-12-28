@@ -27,6 +27,10 @@ needed a name for every figure, modifier and sequence, so this material had nowh
 - Modifier group variants get **no counts or rhythm** for now; the 2026-10-31 rule (counts and
   rhythm only on attached modifiers) stands.
 - A sequence step's note is called **Detail** on screen, so the two don't read alike.
+- Leads into (phase 2, Oliver, 2026-12-27): an option may hold several figures, so "a ride"
+  needn't be one of them; _Make it a modifier_ and _Make it a figure_ **drop** where the note
+  led, after a warning, rather than carry it onto a variant or figure; a sequence's _Often next_
+  lists note targets **after** what other sequences show, since those are what was danced.
 
 ## Alternatives considered
 

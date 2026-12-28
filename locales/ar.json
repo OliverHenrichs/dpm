@@ -914,6 +914,7 @@
   "sequenceNoSteps": "لا توجد خطوات بعد. أضف الحركات بالترتيب الذي ترقصها به.",
   "sequenceFreeStep": "خطوة حرة",
   "sequenceOftenNext": "غالبًا ما يأتي بعدها",
+  "sequenceFromNote": "من ملاحظة",
   "sequenceShowOnMap": "عرض التسلسل",
   "sequenceShowNone": "لا شيء",
   "sequenceOnMap": "التسلسل: {{name}}",

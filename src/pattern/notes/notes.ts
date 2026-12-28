@@ -93,7 +93,7 @@ function excerptAround(text: string, index: number, length: number): string {
 
 /**
  * Whether the figure matches the name filter's [query] (ignoring case), and where: its name
- * first, then its other names, then its notes' text, newest note first. Undefined when it does
+ * first, then its other names, then its notes' text and their options' lines, newest note first. Undefined when it does
  * not match; an empty query matches every figure by name.
  */
 export function textMatch(
@@ -107,14 +107,18 @@ export function textMatch(
   const name = matchingAlsoCalled(pattern, needle);
   if (name) return { kind: "alsoCalled", name };
   for (const note of [...(pattern.notes ?? [])].reverse()) {
-    const flat = (note.text ?? "").replace(/\s+/g, " ");
-    const index = flat.toLowerCase().indexOf(needle);
-    if (index >= 0) {
-      return {
-        kind: "note",
-        noteId: note.id,
-        excerpt: excerptAround(flat, index, needle.length),
-      };
+    // Its text, then the lines of where it leads.
+    const texts = [note.text, ...(note.leadsInto ?? []).map((o) => o.text)];
+    for (const text of texts) {
+      const flat = (text ?? "").replace(/\s+/g, " ");
+      const index = flat.toLowerCase().indexOf(needle);
+      if (index >= 0) {
+        return {
+          kind: "note",
+          noteId: note.id,
+          excerpt: excerptAround(flat, index, needle.length),
+        };
+      }
     }
   }
   return undefined;

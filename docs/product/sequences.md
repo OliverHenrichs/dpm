@@ -22,8 +22,9 @@ it travels with export and publishing.
   its colour, by name within a type, with a fuzzy search. Picking one adds it at the end.
   **Often next** comes first, while nothing is searched: the figures that came right after the
   last figure step in the list's other sequences (free steps in between don't count), most often
-  first, at most five. The Map's links are prerequisites, not "can follow", so they suggest
-  nothing here.
+  first; then the figures that figure's notes lead into, marked "from a note"
+  ([figure-notes.md](figure-notes.md)); at most five in all. The Map's links are prerequisites,
+  not "can follow", so they suggest nothing here.
 - A **figure step** can be danced as a **variant**: a modifier attached to that figure or a
   universal one, picked from the same pill strip as in the figure's details. A figure with
   variants opens its strip under the new step. No pill picked means the plain figure. The step
@@ -122,7 +123,7 @@ it travels with export and publishing.
 | A cut replaces a sequence's video with its marks moved, in storage and form | `replaceVideo.test.ts`, `sequenceVideoTools.test.tsx`               |
 | A published list with a sequence video and marks is accepted by the rules   | `__tests__/rules/firestore.rules.test.ts`                           |
 | On the Map a sequence's steps keep their list numbers, arrows skip the rest | `__tests__/unit/sequenceOverlay.test.ts`, `sequencesOnMap.test.tsx` |
-| _Often next_ comes from other sequences only, never the figure itself       | `__tests__/unit/sequences.test.ts`, `sequencesOnMap.test.tsx`       |
+| _Often next_: other sequences, then notes' leads, never the figure itself   | `__tests__/unit/sequences.test.ts`, `sequencesOnMap.test.tsx`       |
 
 ## Not built yet
 
