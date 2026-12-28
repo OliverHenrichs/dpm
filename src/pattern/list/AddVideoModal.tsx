@@ -13,7 +13,10 @@ import { RevealTextInput } from "@/src/common/components/reveal";
 import { playsInApp } from "@/src/videoLinks/videoLinks";
 import { playableLink } from "@/src/common/utils/videoHosts";
 import { extractYouTubeVideoId } from "@/src/common/utils/YouTubeUtils";
-import { parseTime } from "@/src/common/utils/TImeUtils";
+import { readClipTimes } from "@/src/common/utils/TImeUtils";
+import ClipTimeFields, {
+  ClipTimeText,
+} from "@/src/common/components/ClipTimeFields";
 import type { IVideoReference } from "@/src/pattern/types/IPatternList";
 
 export type AddVideoModalProps = {
@@ -40,8 +43,7 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
   const { t } = useTranslation();
 
   const [url, setUrl] = useState("");
-  const [startTimeText, setStartTimeText] = useState("");
-  const [endTimeText, setEndTimeText] = useState("");
+  const [times, setTimes] = useState<ClipTimeText>({ start: "", end: "" });
   const [timeError, setTimeError] = useState("");
   const [urlError, setUrlError] = useState("");
   /** The link already warned about as one DPM cannot play; adding it again goes ahead. */
@@ -49,8 +51,7 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
 
   const handleClose = () => {
     setUrl("");
-    setStartTimeText("");
-    setEndTimeText("");
+    setTimes({ start: "", end: "" });
     setUrlError("");
     setTimeError("");
     setWarned("");
@@ -82,23 +83,13 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
       setWarned(trimmed);
       return;
     }
-    const startTime = parseTime(startTimeText);
-    const endTime = offersEnd ? parseTime(endTimeText) : undefined;
-    if (offersEnd && endTimeText.trim() && endTime === undefined) {
-      setTimeError(t("endTimeInvalid"));
-      return;
-    }
-    if (endTime !== undefined && endTime <= (startTime ?? 0)) {
-      setTimeError(t("endTimeBeforeStart"));
+    const clip = readClipTimes(times.start, times.end, offersEnd);
+    if (clip.error) {
+      setTimeError(clip.error);
       return;
     }
     handleClose();
-    onAddUrl({
-      type: "url",
-      value: playableLink(trimmed),
-      ...(startTime !== undefined && { startTime }),
-      ...(endTime !== undefined && { endTime }),
-    });
+    onAddUrl({ type: "url", value: playableLink(trimmed), ...clip });
   };
 
   return (
@@ -138,31 +129,15 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
           keyboardType="url"
         />
         {!!urlError && <Text style={styles.errorText}>{urlError}</Text>}
-        <RevealTextInput
-          style={styles.input}
-          placeholder={t("startTimePlaceholder")}
-          placeholderTextColor={theme.colors.textMuted}
-          value={startTimeText}
-          onChangeText={(text) => {
-            setStartTimeText(text);
+        <ClipTimeFields
+          value={times}
+          onChange={(next) => {
+            setTimes(next);
             if (timeError) setTimeError("");
           }}
-          keyboardType="numbers-and-punctuation"
+          withEnd={offersEnd}
+          error={timeError}
         />
-        {offersEnd && (
-          <RevealTextInput
-            style={[styles.input, timeError ? styles.inputError : null]}
-            placeholder={t("endTimePlaceholder")}
-            placeholderTextColor={theme.colors.textMuted}
-            value={endTimeText}
-            onChangeText={(text) => {
-              setEndTimeText(text);
-              if (timeError) setTimeError("");
-            }}
-            keyboardType="numbers-and-punctuation"
-          />
-        )}
-        {!!timeError && <Text style={styles.errorText}>{timeError}</Text>}
         {warning && (
           <Text style={styles.errorText}>{t("videoLinkWontPlay")}</Text>
         )}

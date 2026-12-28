@@ -65,6 +65,26 @@ function rawYouTubeVideoId(url: string): string | null {
   }
 }
 
+/**
+ * The time a YouTube link starts at, from its `t` (or `start`) parameter: what YouTube's
+ * _Share_ adds with "Start at". Takes "90", "90s" and "1h2m3s". Undefined when there is none.
+ */
+export function youTubeLinkStart(url: string): number | undefined {
+  if (!extractYouTubeVideoId(url)) return undefined;
+  let raw: string | null;
+  try {
+    const params = new URL(url).searchParams;
+    raw = params.get("t") ?? params.get("start");
+  } catch {
+    return undefined;
+  }
+  const match = raw?.trim().match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i);
+  if (!raw?.trim() || !match) return undefined;
+  const [, h = "0", m = "0", sec = "0"] = match;
+  const seconds = Number(h) * 3600 + Number(m) * 60 + Number(sec);
+  return seconds > 0 ? seconds : undefined;
+}
+
 /** True when the URL points to a YouTube video. */
 export function isYouTubeUrl(url: string): boolean {
   return extractYouTubeVideoId(url) !== null;
