@@ -30,6 +30,7 @@ import {
   sequenceTotals,
 } from "@/src/pattern/sequences/sequences";
 import { useTotalsText } from "@/src/pattern/sequences/SequenceTotalsLine";
+import { useThemeContext } from "@/src/common/components/ThemeContext";
 
 interface SequenceListProps {
   sequences: ISequence[];
@@ -66,6 +67,8 @@ const SequenceList: React.FC<SequenceListProps> = ({
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const totalsText = useTotalsText();
+  // Compact mode: one line, the totals beside the name.
+  const { compactList: compact } = useThemeContext();
   const [deleting, setDeleting] = useState<ISequence | null>(null);
   const full = sequences.length >= MAX_SEQUENCES;
   const [sort, setSort] = useState<SortConfig<SequenceSortField>>(
@@ -113,56 +116,61 @@ const SequenceList: React.FC<SequenceListProps> = ({
         </Text>
       )}
       <ScrollView style={styles.scrollView}>
-        {shown.map((sequence) => (
-          <View key={sequence.id} style={styles.item}>
-            <ListRow
-              title={sequence.name}
-              strong
-              subtitle={totalsText(
-                sequenceTotals(sequence.steps, patterns, modifiers, dance),
-              )}
-              onPress={() => onOpen(sequence)}
-              trailing={
-                <View style={styles.actions}>
-                  {sequence.video && (
-                    <View
-                      style={styles.videoBadge}
-                      accessible
-                      accessibilityLabel={t("sequenceHasVideo")}
-                    >
-                      <Icon
-                        name="play-circle-outline"
-                        size={theme.iconSize.md}
-                        color={theme.colors.textMuted}
-                      />
-                    </View>
-                  )}
-                  {!isReadonly && (
-                    <>
-                      <IconButton
-                        icon="pencil"
-                        size={theme.iconSize.md}
-                        onPress={() => onEdit(sequence)}
-                        accessibilityLabel={t("sequenceEditNamed", {
-                          name: sequence.name,
-                        })}
-                      />
-                      <IconButton
-                        icon="trash-can-outline"
-                        size={theme.iconSize.md}
-                        color="danger"
-                        onPress={() => setDeleting(sequence)}
-                        accessibilityLabel={t("sequenceDeleteNamed", {
-                          name: sequence.name,
-                        })}
-                      />
-                    </>
-                  )}
-                </View>
-              }
-            />
-          </View>
-        ))}
+        {shown.map((sequence) => {
+          const totals = totalsText(
+            sequenceTotals(sequence.steps, patterns, modifiers, dance),
+          );
+          return (
+            <View key={sequence.id} style={styles.item(compact)}>
+              <ListRow
+                title={sequence.name}
+                strong
+                dense={compact}
+                subtitle={compact ? undefined : totals}
+                meta={compact ? totals : undefined}
+                onPress={() => onOpen(sequence)}
+                trailing={
+                  <View style={styles.actions}>
+                    {sequence.video && (
+                      <View
+                        style={styles.videoBadge}
+                        accessible
+                        accessibilityLabel={t("sequenceHasVideo")}
+                      >
+                        <Icon
+                          name="play-circle-outline"
+                          size={theme.iconSize.md}
+                          color={theme.colors.textMuted}
+                        />
+                      </View>
+                    )}
+                    {!isReadonly && (
+                      <>
+                        <IconButton
+                          icon="pencil"
+                          size={theme.iconSize.md}
+                          onPress={() => onEdit(sequence)}
+                          accessibilityLabel={t("sequenceEditNamed", {
+                            name: sequence.name,
+                          })}
+                        />
+                        <IconButton
+                          icon="trash-can-outline"
+                          size={theme.iconSize.md}
+                          color="danger"
+                          onPress={() => setDeleting(sequence)}
+                          accessibilityLabel={t("sequenceDeleteNamed", {
+                            name: sequence.name,
+                          })}
+                        />
+                      </>
+                    )}
+                  </View>
+                }
+              />
+            </View>
+          );
+        })}
         {sequences.length > 0 && shown.length === 0 && (
           <View style={styles.emptyState}>
             <Text style={styles.emptyStateText}>
@@ -202,14 +210,14 @@ const SequenceList: React.FC<SequenceListProps> = ({
 
 const styles = StyleSheet.create((theme) => ({
   scrollView: { flex: 1 },
-  item: {
+  item: (compact: boolean) => ({
     overflow: "hidden",
-    borderRadius: theme.radius.lg,
+    borderRadius: compact ? theme.radius.md : theme.radius.lg,
     borderWidth: 1,
-    marginBottom: theme.space.sm,
+    marginBottom: compact ? theme.space.xxs : theme.space.sm,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
-  },
+  }),
   actions: {
     flexDirection: "row",
     alignItems: "center",

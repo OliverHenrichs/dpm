@@ -71,10 +71,14 @@ works offline and stays on the phone unless the user shares it.
   picked.
 - Save and Cancel stay pinned below the form while it scrolls.
 - **Videos** are local files (copied into the app's storage, so the system cannot clear them) or
-  links with an optional start time. Thumbnails show in the form and in the details.
+  links with an optional start time. A YouTube link can also have an end time, so it plays only
+  one figure inside a long class video ([#145](https://github.com/OliverHenrichs/dpm/issues/145)).
+  The end must come after the start. Thumbnails show in the form and in the details.
 - A row shows the figure's type, level and number of videos. Tapping it expands the details:
   description, videos, notes, prerequisites, what it builds into, tags and modifiers.
-- **Compact list** (a setting) puts each figure on one line, its type a coloured dot.
+- **Compact list** (a setting) puts each figure on one line, its type a coloured dot. Modifiers,
+  sequences and the _Lists_ screen go to one line too: a modifier's badges and a sequence's
+  totals sit beside the name.
 - **Deleting a figure** asks first (saying how many notes go with it) and removes it from every other figure's prerequisites. If
   sequences use it, the question names them, and its steps there become free steps.
 - The List tab's other segments are **Modifiers** (below) and **Sequences**, named runs of the
@@ -146,6 +150,7 @@ works offline and stays on the phone unless the user shares it.
 | A variant's rhythm matches its own counts; no counts means the figure's   | `__tests__/unit/variantOverrides.test.ts`, `VariantOverrides.test.tsx`        |
 | Import and suggestions keep a variant's values only when they are valid   | `__tests__/unit/ExportImportRoundTrip.test.ts`, `suggestions.test.ts`         |
 | S/Q counts in quicks, never mixes with numbers, takes no `&`              | `__tests__/unit/rhythm.test.ts`, `VariantOverrides.test.tsx`                  |
+| A link's end time comes after its start; import drops one that doesn't    | `__tests__/unit/videoClip.test.ts`, `validateExportData.test.ts`              |
 | Every mutation is refused on a read-only list                             | `__tests__/components/usePatternCrud.test.ts`                                 |
 | A refused save keeps the form as the user left it                         | `__tests__/components/PatternListManager.test.tsx`                            |
 | Removing a type moves its figures first                                   | `__tests__/unit/typeMoves.test.ts`                                            |

@@ -45,9 +45,11 @@ import { createExampleList } from "@/src/pattern/data/ExampleList";
 import TakeOverListModal from "@/src/pattern/handover/TakeOverListModal";
 import HandOverModal from "@/src/pattern/handover/HandOverModal";
 import ReportListModal from "@/src/legal/components/ReportListModal";
+import { useThemeContext } from "@/src/common/components/ThemeContext";
 
 const PatternListSelector: React.FC = () => {
   const { t } = useTranslation();
+  const { compactList } = useThemeContext();
   const { theme } = useUnistyles();
   const { activeList, setActiveList, refreshActiveList } =
     useActivePatternList();
@@ -321,6 +323,7 @@ const PatternListSelector: React.FC = () => {
     return (
       <ListRow
         variant="card"
+        dense={compactList}
         title={item.name}
         selection="single"
         selected={isActive}

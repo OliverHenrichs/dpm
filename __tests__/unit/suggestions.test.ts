@@ -86,7 +86,12 @@ describe("suggestedPattern", () => {
     description: "",
     tags: ["Course 1"],
     videoRefs: [
-      { type: "url", value: "https://youtu.be/a", startTime: 12 },
+      {
+        type: "url",
+        value: "https://youtu.be/a",
+        startTime: 12,
+        endTime: 30,
+      },
       {
         type: "local",
         value: "file:///video.mp4",
@@ -134,7 +139,14 @@ describe("suggestedPattern", () => {
       prerequisites: [1],
       description: "",
       tags: ["Course 1"],
-      videoRefs: [{ type: "url", value: "https://youtu.be/a", startTime: 12 }],
+      videoRefs: [
+        {
+          type: "url",
+          value: "https://youtu.be/a",
+          startTime: 12,
+          endTime: 30,
+        },
+      ],
       modifierRefs: [{ modifierId: "m1", videoRefs: [] }],
     });
   });

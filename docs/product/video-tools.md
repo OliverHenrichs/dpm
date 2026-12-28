@@ -115,7 +115,8 @@ these tools.
 
 - iOS: none of the on-device tools, and no share-in.
 - Remote anonymize providers (planned with a consent step, never built).
-- Put online for a universal modifier's videos, and an end time on links ([#145](https://github.com/OliverHenrichs/dpm/issues/145)).
+- Put online for a universal modifier's videos ([#145](https://github.com/OliverHenrichs/dpm/issues/145)).
+  An end time works on YouTube links only: Vimeo's player and direct video files play to the end.
 - Figure recognition from a video (idea, [#142](https://github.com/OliverHenrichs/dpm/issues/142)).
 
 ## Code

@@ -232,6 +232,12 @@ export interface IVideoReference {
   type: "url" | "local";
   value: string; // URL or local file path
   startTime?: number; // Optional start time in seconds (URL-type videos only)
+  /**
+   * Optional end time in seconds, after `startTime` (#145): plays only that part of a long
+   * video, such as one figure in a class recording. YouTube links only, whose player stops
+   * there; other players ignore it.
+   */
+  endTime?: number;
   /** Set on a video the app made from another — e.g. anonymized silhouettes (L3). */
   generated?: IGeneratedVideo;
   /**

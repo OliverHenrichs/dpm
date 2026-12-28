@@ -164,12 +164,6 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
     const [value] = await persistPickedVideos([result.assets[0].uri]);
     setVideo({ type: "local", value });
   };
-  const addUrl = (url: string, startTime?: number) =>
-    setVideo({
-      type: "url",
-      value: url,
-      ...(startTime !== undefined && { startTime }),
-    });
 
   // Mark steps: the next step to mark is the first of the queue from `pos` still in the form.
   const nextMark = session
@@ -487,7 +481,9 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
         visible={addingVideo}
         onClose={() => setAddingVideo(false)}
         onPickFromLibrary={pickFromLibrary}
-        onAddUrl={addUrl}
+        onAddUrl={setVideo}
+        // The steps are marked along the whole video: it has no end of its own.
+        withEndTime={false}
       />
       <StepPicker
         visible={picking}

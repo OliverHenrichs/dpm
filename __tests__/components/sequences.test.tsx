@@ -26,6 +26,7 @@ import {
   waitFor,
   within,
 } from "@/utils/renderWithProviders";
+import { seedAsyncStorage } from "@/__mocks__/@react-native-async-storage/async-storage";
 
 jest.mock("@/src/firebase/FirebaseListService", () => ({
   syncPublishedList: jest.fn(),
@@ -117,6 +118,19 @@ function gripPans(count: number): MockGesture[] {
 }
 
 describe("sequences on the List tab", () => {
+  it("puts a sequence on one line in compact mode, its totals beside the name", async () => {
+    seedAsyncStorage({ "@compactList": "true" });
+    await renderSequences({ sequences: [rallye] });
+
+    await waitFor(() =>
+      expect(screen.getByText("Rallye 2026")).toHaveProp("numberOfLines", 1),
+    );
+    expect(screen.getByText("3 steps · 18 counts")).toHaveProp(
+      "numberOfLines",
+      1,
+    );
+  });
+
   it("is the third segment, with a count, and says what a sequence is when there is none", async () => {
     await renderSequences();
 

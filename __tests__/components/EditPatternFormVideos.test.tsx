@@ -118,6 +118,70 @@ describe("EditPatternForm — videos", () => {
       });
     });
 
+    it("keeps an end time on a YouTube link, to play one part of it (#145)", async () => {
+      const { saved } = renderForm(
+        createTestPattern(TYPE.id, { id: 1, name: "Whip" }),
+      );
+
+      fireEvent.press(addVideoButton());
+      const urlField = await screen.findByPlaceholderText("https://...");
+      fireEvent.changeText(urlField, "https://youtu.be/abc123");
+      fireEvent.changeText(
+        screen.getByPlaceholderText("Start time (e.g. 1:30 or 90)"),
+        "1:23",
+      );
+      fireEvent.changeText(
+        screen.getByPlaceholderText("End time, YouTube only (e.g. 2:10)"),
+        "1:50",
+      );
+      fireEvent.press(screen.getByText(/Add URL/));
+      save();
+
+      expect(saved().videoRefs[0]).toEqual({
+        type: "url",
+        value: "https://youtu.be/abc123",
+        startTime: 83,
+        endTime: 110,
+      });
+    });
+
+    it("refuses an end time before the start", async () => {
+      renderForm(createTestPattern(TYPE.id, { id: 1, name: "Whip" }));
+
+      fireEvent.press(addVideoButton());
+      const urlField = await screen.findByPlaceholderText("https://...");
+      fireEvent.changeText(urlField, "https://youtu.be/abc123");
+      fireEvent.changeText(
+        screen.getByPlaceholderText("Start time (e.g. 1:30 or 90)"),
+        "1:23",
+      );
+      fireEvent.changeText(
+        screen.getByPlaceholderText("End time, YouTube only (e.g. 2:10)"),
+        "1:00",
+      );
+      fireEvent.press(screen.getByText(/Add URL/));
+
+      expect(
+        screen.getByText("The end time must come after the start time."),
+      ).toBeOnTheScreen();
+      // The sheet stays open with the link, to fix the time.
+      expect(
+        screen.getByDisplayValue("https://youtu.be/abc123"),
+      ).toBeOnTheScreen();
+    });
+
+    it("offers no end time for a link that isn't YouTube", async () => {
+      renderForm(createTestPattern(TYPE.id, { id: 1, name: "Whip" }));
+
+      fireEvent.press(addVideoButton());
+      const urlField = await screen.findByPlaceholderText("https://...");
+      fireEvent.changeText(urlField, "https://vimeo.com/42");
+
+      expect(
+        screen.queryByPlaceholderText("End time, YouTube only (e.g. 2:10)"),
+      ).toBeNull();
+    });
+
     it("asks before adding a link DPM cannot play", async () => {
       const drive = "https://drive.google.com/file/d/abc/view";
       const { saved } = renderForm(
