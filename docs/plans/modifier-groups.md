@@ -58,7 +58,7 @@ an anchor variant without a name a home, as a note in the group.
 - **Moving a modifier into a group**: a step that had it as its one variant gets it as
   that group's pick instead, unless it already has a pick there (then the variant goes).
 - **Taking a modifier out of a group** (or deleting the group): a pick of it becomes the step's
-  or note's variant when that is free, else it goes.
+  variant when that is free, else it goes.
 - **Deleting a modifier** removes its picks everywhere, as it removes it as a variant today.
 
 ## Data
