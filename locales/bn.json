@@ -999,5 +999,8 @@
   "modifierGroupNotesHint": "নোট সেই কথা রাখে যার কোনো রূপভেদে এখনও নাম নেই।",
   "groupNoteDeleteMessage": "নোট ও তার ভিডিওগুলো এই গ্রুপ থেকে সরানো হবে।",
   "groupNoteToModifierHint": "এর ভিডিও ও লেখা {{name}}-এ একটি নতুন রূপভেদ হবে, আর নোটটি সরে যাবে।",
-  "groupNoteToModifierConfirm": "রূপভেদ বানান"
+  "groupNoteToModifierConfirm": "রূপভেদ বানান",
+  "sequenceStepPick": "{{group}}: {{variant}}",
+  "sequenceGroupPickOne": "{{name}} · একটি বেছে নিন",
+  "modifierGroupHeading": "{{name}}:"
 }

@@ -3,8 +3,10 @@ import { ScrollView, Text, View } from "react-native";
 import { Chip } from "@/src/common/ui";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
+import { useActiveListGroups } from "@/src/pattern/data/components/ActivePatternListContext";
 import {
   IModifier,
+  IModifierGroup,
   IPatternModifierRef,
 } from "@/src/pattern/types/IPatternList";
 
@@ -25,6 +27,12 @@ export type ModifierPillStripProps = {
   onShowAttachPicker?: () => void;
   /** Leaves out what a variant is, under the Base pill (a sequence's step, beside the others). */
   hideHint?: boolean;
+  /**
+   * The list's modifier groups: their variants follow the other universal modifiers, each
+   * group's under its name ("Anchor:"), so they read as alternatives (#186, phase 3). Absent:
+   * the active list's.
+   */
+  groups?: IModifierGroup[];
 };
 
 const ModifierPillStrip: React.FC<ModifierPillStripProps> = ({
@@ -37,10 +45,22 @@ const ModifierPillStrip: React.FC<ModifierPillStripProps> = ({
   onDetachModifier,
   onShowAttachPicker,
   hideHint = false,
+  groups: groupsProp,
 }) => {
   const { t } = useTranslation();
+  const listGroups = useActiveListGroups();
+  const groups = groupsProp ?? listGroups;
 
   const universalModifiers = modifiers.filter((m) => m.universal);
+  const grouped = groups
+    .map((group) => ({
+      group,
+      variants: universalModifiers.filter((m) => m.groupId === group.id),
+    }))
+    .filter(({ variants }) => variants.length > 0);
+  const inShownGroup = new Set(
+    grouped.flatMap(({ variants }) => variants.map((m) => m.id)),
+  );
   const attachedNonUniversal = modifiers.filter(
     (m) => !m.universal && modifierRefs.some((ref) => ref.modifierId === m.id),
   );
@@ -75,6 +95,18 @@ const ModifierPillStrip: React.FC<ModifierPillStripProps> = ({
       : modifier.position === "postfix"
         ? t("modifierPositionPostfix")
         : t("modifierPositionAmends");
+
+  const universalChip = (mod: IModifier) => (
+    <Chip
+      key={mod.id}
+      label={mod.name}
+      badge={positionLabel(mod)}
+      icon="all-inclusive"
+      selected={selectedModifierId === mod.id}
+      onPress={() => onSelect(mod.id)}
+      {...videoMark(mod.videoRefs.length)}
+    />
+  );
 
   return (
     <View style={styles.container}>
@@ -121,16 +153,17 @@ const ModifierPillStrip: React.FC<ModifierPillStripProps> = ({
 
         {/* Universal modifiers — always last, marked by an icon rather than
             by colour alone */}
-        {universalModifiers.map((mod) => (
-          <Chip
-            key={mod.id}
-            label={mod.name}
-            badge={positionLabel(mod)}
-            icon="all-inclusive"
-            selected={selectedModifierId === mod.id}
-            onPress={() => onSelect(mod.id)}
-            {...videoMark(mod.videoRefs.length)}
-          />
+        {universalModifiers
+          .filter((mod) => !inShownGroup.has(mod.id))
+          .map(universalChip)}
+
+        {grouped.map(({ group, variants }) => (
+          <React.Fragment key={group.id}>
+            <Text style={styles.groupHeading}>
+              {t("modifierGroupHeading", { name: group.name })}
+            </Text>
+            {variants.map(universalChip)}
+          </React.Fragment>
         ))}
       </ScrollView>
       {/* What the chosen variant changes; with none chosen, what a variant is. Someone who
@@ -155,6 +188,11 @@ const styles = StyleSheet.create((theme) => ({
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: theme.space.xs,
+  },
+  groupHeading: {
+    ...theme.typography.caption,
+    fontWeight: "600",
+    color: theme.colors.textMuted,
   },
   note: {
     ...theme.typography.caption,

@@ -30,6 +30,10 @@ it travels with export and publishing.
   variants opens its strip under the new step. No pill picked means the plain figure. The step
   shows the variant's counts: its own where it has them, else the figure's. Changing a figure's
   (or variant's) counts changes every sequence's totals.
+- Beside its variant, a figure step can **pick** one variant of each modifier group
+  ([figure-notes.md](figure-notes.md)): a row per group under the variant strip ("Anchor · pick
+  one", its variants, _None_), and the strip leaves grouped modifiers out. The step reads "with
+  Inside Turn · Anchor: …" in the list and the player. A pick changes no counts.
 - A **free step** is text with optional counts, for what isn't a figure on the list ("pose",
   "4 counts improvised", "wait for the vocal"). Save waits for its text.
 - Tapping a step opens its variant strip (or free text and counts) and its **detail** (stored as
@@ -111,6 +115,7 @@ it travels with export and publishing.
 | A step's counts are its variant's own or its figure's, live                 | `__tests__/unit/sequences.test.ts`, `sequences.test.tsx`            |
 | Deleting a figure leaves free steps with its name in its place, never a gap | `__tests__/components/usePatternCrud.test.ts`, `sequences.test.tsx` |
 | A step's variant is one its figure has, or none                             | `__tests__/unit/sequences.test.ts`, `ExportImportRoundTrip.test.ts` |
+| A step has at most one pick per group, and picks change no counts           | `__tests__/unit/modifierGroups.test.ts`, `sequences.test.tsx`       |
 | Import and shared lists drop a step whose figure is missing, and say so     | `__tests__/unit/ExportImportRoundTrip.test.ts`, `sequences.test.ts` |
 | At most 50 sequences and 200 steps, on save and on import                   | `__tests__/components/usePatternCrud.test.ts`, `sequences.test.ts`  |
 | A list without sequences has no `sequences` key                             | `__tests__/unit/sequences.test.ts`, `usePatternCrud.test.ts`        |

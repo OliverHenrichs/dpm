@@ -6,7 +6,7 @@ List tab's third segment, over the Map and in a figure's details. What the user 
 
 - **Model** (`src/pattern/types/IPatternList.ts`): a sequence has an id, name, optional
   description, optional `video` (an `IVideoReference`), steps and `createdAt`; a step is
-  `{ kind: "figure", id, patternId, modifierId?, note?, at? }` or
+  `{ kind: "figure", id, patternId, modifierId?, picks?, note?, at? }` or
   `{ kind: "free", id, text, counts?, note?, at? }`. Step ids keep two steps of one figure apart when
   reordered. Optional fields are **absent, never `undefined` or empty** (the list is published as
   it is): `cleanSequence` makes a sequence so on save, `withSequences` drops the key with the last
@@ -19,6 +19,9 @@ List tab's third segment, over the Map and in a figure's details. What the user 
 - **Counts are never stored on a figure step**: they come from the figure or variant, so a
   changed figure changes every total. A variant the figure no longer has (detached, or no longer
   universal) shows as the plain figure and is dropped on the next save.
+- **Picks** (#186, phase 3): one grouped modifier per modifier group, never as `modifierId`.
+  `fitStep` (`src/pattern/list/modifierGroups.ts`) keeps that on every save and import; the
+  row's variant strip gets the modifiers without a `groupId`, and `GroupPickRow` the rest.
 - **Mutations go through `usePatternCrud`** (`saveSequence`, `deleteSequence`); `deletePattern`
   writes the list (free steps) before the patterns, and `deleteModifier` scrubs the variant.
   The caps are the app's: the security rules don't enforce them.

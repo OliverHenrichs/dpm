@@ -999,5 +999,8 @@
   "modifierGroupNotesHint": "笔记用来记下变体还没有名字的内容。",
   "groupNoteDeleteMessage": "这条笔记及其视频将从该分组中移除。",
   "groupNoteToModifierHint": "视频和文字将成为 {{name}} 中的一个新变体，笔记随之移除。",
-  "groupNoteToModifierConfirm": "设为变体"
+  "groupNoteToModifierConfirm": "设为变体",
+  "sequenceStepPick": "{{group}}：{{variant}}",
+  "sequenceGroupPickOne": "{{name}} · 选一个",
+  "modifierGroupHeading": "{{name}}："
 }

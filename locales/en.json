@@ -999,5 +999,8 @@
   "modifierGroupNotesHint": "Notes keep what a variant has no name for yet.",
   "groupNoteDeleteMessage": "The note and its videos are removed from this group.",
   "groupNoteToModifierHint": "Its videos and text become a new variant in {{name}}, and the note goes.",
-  "groupNoteToModifierConfirm": "Make it a variant"
+  "groupNoteToModifierConfirm": "Make it a variant",
+  "sequenceStepPick": "{{group}}: {{variant}}",
+  "sequenceGroupPickOne": "{{name}} · pick one",
+  "modifierGroupHeading": "{{name}}:"
 }

@@ -999,5 +999,8 @@
   "modifierGroupNotesHint": "As notas guardam o que ainda não tem nome numa variação.",
   "groupNoteDeleteMessage": "A nota e os seus vídeos são removidos deste grupo.",
   "groupNoteToModifierHint": "Os vídeos e o texto passam para uma variação nova de {{name}}, e a nota é removida.",
-  "groupNoteToModifierConfirm": "Tornar variação"
+  "groupNoteToModifierConfirm": "Tornar variação",
+  "sequenceStepPick": "{{group}}: {{variant}}",
+  "sequenceGroupPickOne": "{{name}} · escolha uma",
+  "modifierGroupHeading": "{{name}}:"
 }

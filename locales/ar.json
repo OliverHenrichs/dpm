@@ -999,5 +999,8 @@
   "modifierGroupNotesHint": "تحفظ الملاحظات ما لا اسم له بعد في صيغة.",
   "groupNoteDeleteMessage": "ستُزال الملاحظة ومقاطع الفيديو الخاصة بها من هذه المجموعة.",
   "groupNoteToModifierHint": "تصبح مقاطع الفيديو والنص صيغة جديدة في {{name}}، وتُزال الملاحظة.",
-  "groupNoteToModifierConfirm": "اجعلها صيغة"
+  "groupNoteToModifierConfirm": "اجعلها صيغة",
+  "sequenceStepPick": "{{group}}: {{variant}}",
+  "sequenceGroupPickOne": "{{name}} · اختر واحدة",
+  "modifierGroupHeading": "{{name}}:"
 }

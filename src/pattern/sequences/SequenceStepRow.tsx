@@ -7,14 +7,24 @@ import Animated, {
 } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { AppText, Icon, IconButton, ListRow, Tappable } from "@/src/common/ui";
+import {
+  AppText,
+  Chip,
+  Icon,
+  IconButton,
+  ListRow,
+  Tappable,
+} from "@/src/common/ui";
 import { RevealTextInput } from "@/src/common/components/reveal";
 import { getCommonInput } from "@/src/common/utils/CommonStyles";
 import {
   IModifier,
+  IModifierGroup,
   IPattern,
+  ISequenceFigureStep,
   ISequenceStep,
 } from "@/src/pattern/types/IPatternList";
+import { groupVariants, stepPicks } from "@/src/pattern/list/modifierGroups";
 import { PatternType } from "@/src/pattern/types/PatternType";
 import ModifierPillStrip from "@/src/pattern/list/ModifierPillStrip";
 import {
@@ -39,6 +49,8 @@ interface SequenceStepRowProps {
   patterns: IPattern[];
   patternTypes: PatternType[];
   modifiers: IModifier[];
+  /** The list's modifier groups: a figure step's picks, one per group (#186, phase 3). */
+  groups?: IModifierGroup[];
   /** The step playing in the sequence's video: highlighted. */
   current?: boolean;
   /** The row's place in its box, for keeping the step playing in view. */
@@ -81,6 +93,7 @@ const SequenceStepRow: React.FC<SequenceStepRowProps> = ({
   patterns,
   patternTypes,
   modifiers,
+  groups = [],
   current = false,
   onLayout,
   onPlay,
@@ -99,12 +112,18 @@ const SequenceStepRow: React.FC<SequenceStepRowProps> = ({
   const variant =
     step.kind === "figure" ? stepVariant(step, pattern, modifiers) : undefined;
   const counts = stepCounts(step, patterns, modifiers);
+  // "Anchor: a variant", one per group; a pick changes no counts.
+  const picks =
+    step.kind === "figure" && pattern ? stepPicks(step, modifiers, groups) : [];
 
   const title =
     stepName(step, patterns) ??
     t(step.kind === "free" ? "sequenceFreeStep" : "sequenceFigureMissing");
   const details = [
     step.kind === "free" ? t("sequenceFreeStep") : variant?.name,
+    ...picks.map(({ group, modifier }) =>
+      t("sequenceStepPick", { group: group.name, variant: modifier.name }),
+    ),
     counts !== undefined ? t("countsSection", { n: counts }) : undefined,
   ].filter((part): part is string => !!part);
   const subtitle = [details.join(" · "), edit?.expanded ? "" : step.note]
@@ -322,7 +341,8 @@ const SequenceStepRow: React.FC<SequenceStepRowProps> = ({
         <View style={styles.body}>
           {step.kind === "figure" && pattern && (
             <ModifierPillStrip
-              modifiers={modifiers}
+              // A grouped modifier is a pick, in its group's row below, never the variant.
+              modifiers={modifiers.filter((m) => !m.groupId)}
               modifierRefs={pattern.modifierRefs ?? []}
               baseVideoCount={0}
               selectedModifierId={variant?.id ?? null}
@@ -333,6 +353,17 @@ const SequenceStepRow: React.FC<SequenceStepRowProps> = ({
               hideHint
             />
           )}
+          {step.kind === "figure" &&
+            pattern &&
+            groups.map((group) => (
+              <GroupPickRow
+                key={group.id}
+                group={group}
+                modifiers={modifiers}
+                step={step}
+                onChange={edit.onChange}
+              />
+            ))}
           {step.kind === "free" && (
             <View style={styles.freeFields}>
               <RevealTextInput
@@ -381,7 +412,54 @@ const SequenceStepRow: React.FC<SequenceStepRowProps> = ({
   );
 };
 
+/**
+ * One group's row under a figure step's variant strip: "Anchor · pick one", its variants and
+ * _None_. Choosing one replaces the step's pick in that group.
+ */
+const GroupPickRow: React.FC<{
+  group: IModifierGroup;
+  modifiers: IModifier[];
+  step: ISequenceFigureStep;
+  onChange: (step: ISequenceStep) => void;
+}> = ({ group, modifiers, step, onChange }) => {
+  const { t } = useTranslation();
+  const variants = groupVariants(group, modifiers);
+  if (variants.length === 0) return null;
+  const ids = new Set(variants.map((m) => m.id));
+  const others = (step.picks ?? []).filter((id) => !ids.has(id));
+  const picked = (step.picks ?? []).find((id) => ids.has(id));
+  const pick = (id?: string) => {
+    const { picks: _old, ...rest } = step;
+    const picks = id ? [...others, id] : others;
+    onChange(picks.length > 0 ? { ...rest, picks } : rest);
+  };
+  return (
+    <View style={styles.pickRow} testID={`step-group-${group.id}`}>
+      <AppText variant="caption" color="textMuted">
+        {t("sequenceGroupPickOne", { name: group.name })}
+      </AppText>
+      <View style={styles.pickChips}>
+        <Chip
+          label={t("modifierGroupNone")}
+          selected={!picked}
+          onPress={() => pick(undefined)}
+        />
+        {variants.map((m) => (
+          <Chip
+            key={m.id}
+            label={m.name}
+            selected={picked === m.id}
+            onPress={() => pick(m.id)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+};
+
 const styles = StyleSheet.create((theme) => ({
+  pickRow: { gap: theme.space.xs, marginTop: theme.space.xs },
+  pickChips: { flexDirection: "row", flexWrap: "wrap", gap: theme.space.xs },
   row: {
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surface,

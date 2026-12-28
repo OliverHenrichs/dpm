@@ -999,5 +999,8 @@
   "modifierGroupNotesHint": "Notizen halten fest, wofür eine Variante noch keinen Namen hat.",
   "groupNoteDeleteMessage": "Die Notiz und ihre Videos werden aus dieser Gruppe entfernt.",
   "groupNoteToModifierHint": "Videos und Text werden zu einer neuen Variante in {{name}}. Die Notiz entfällt.",
-  "groupNoteToModifierConfirm": "Zur Variante machen"
+  "groupNoteToModifierConfirm": "Zur Variante machen",
+  "sequenceStepPick": "{{group}}: {{variant}}",
+  "sequenceGroupPickOne": "{{name}} · eine wählen",
+  "modifierGroupHeading": "{{name}}:"
 }

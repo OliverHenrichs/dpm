@@ -263,6 +263,79 @@ describe("sequences on the List tab", () => {
     );
   });
 
+  describe("picks from modifier groups", () => {
+    const anchor = { id: "g", name: "Anchor", position: "postfix" as const };
+    const variant = (id: string): IModifier => ({
+      id,
+      name: id,
+      position: "postfix",
+      universal: true,
+      groupId: "g",
+      videoRefs: [],
+    });
+    const groupLists = {
+      modifiers: [insideTurn, variant("Low"), variant("High")],
+      modifierGroups: [anchor],
+    };
+
+    it("shows a step's pick beside its variant, with the counts unchanged", async () => {
+      await renderSequences({
+        ...groupLists,
+        sequences: [
+          {
+            ...rallye,
+            steps: [
+              {
+                kind: "figure",
+                id: "b",
+                patternId: 3,
+                modifierId: "inside",
+                picks: ["Low"],
+              },
+            ],
+          },
+        ],
+      });
+      fireEvent.press(screen.getByText("Rallye 2026"));
+
+      expect(
+        screen.getByText("with Inside Turn · Anchor: Low · 10 counts"),
+      ).toBeOnTheScreen();
+    });
+
+    it("offers one pick per group under the variant strip, apart from it", async () => {
+      const list = await renderSequences(groupLists);
+
+      fireEvent.press(screen.getByLabelText("New sequence"));
+      fireEvent.changeText(screen.getByLabelText("Name"), "Rallye 2026");
+      fireEvent.press(screen.getByText("Add step"));
+      fireEvent.press(screen.getByText("Basic Whip"));
+
+      const row = screen.getByTestId("step-group-g");
+      expect(within(row).getByText("Anchor · pick one")).toBeOnTheScreen();
+      // Its variants are only in the group's row, not in the variant strip.
+      expect(screen.getAllByText("Low")).toHaveLength(1);
+      fireEvent.press(within(row).getByText("Low"));
+      fireEvent.press(within(row).getByText("High"));
+      expect(screen.getByText("Anchor: High · 8 counts")).toBeOnTheScreen();
+      fireEvent.press(within(row).getByText("None"));
+      expect(screen.getByText("8 counts")).toBeOnTheScreen();
+      fireEvent.press(within(row).getByText("Low"));
+
+      fireEvent.press(screen.getByText("Save sequence"));
+      await waitFor(async () =>
+        expect((await storedList(list.id)).sequences?.[0].steps).toEqual([
+          {
+            kind: "figure",
+            id: expect.any(String),
+            patternId: 3,
+            picks: ["Low"],
+          },
+        ]),
+      );
+    });
+  });
+
   it("shows the length in eights for a dance counted in eights", async () => {
     const salsa = [
       createTestPattern(PUSH.id, { id: 1, name: "Basic Step", counts: 8 }),
