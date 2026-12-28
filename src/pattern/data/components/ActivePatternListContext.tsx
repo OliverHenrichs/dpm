@@ -6,7 +6,11 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { IPattern, IPatternList } from "@/src/pattern/types/IPatternList";
+import {
+  IModifierGroup,
+  IPattern,
+  IPatternList,
+} from "@/src/pattern/types/IPatternList";
 import { IPatternLevel, resolveLevels } from "@/src/pattern/types/PatternLevel";
 import {
   collectOrphanedPatternKeys,
@@ -62,6 +66,12 @@ export const useActiveListLevels = (): IPatternLevel[] => {
   const { t } = useTranslation();
   return useMemo(() => resolveLevels(levels, t), [levels, t]);
 };
+
+const NO_GROUPS: IModifierGroup[] = [];
+
+/** The active list's modifier groups (#186, phase 3); none outside a provider. */
+export const useActiveListGroups = (): IModifierGroup[] =>
+  useContext(ActivePatternListContext)?.activeList?.modifierGroups ?? NO_GROUPS;
 
 export const ActivePatternListProvider: React.FC<{
   children: React.ReactNode;

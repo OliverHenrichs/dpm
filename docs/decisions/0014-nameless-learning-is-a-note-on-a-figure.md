@@ -31,6 +31,8 @@ needed a name for every figure, modifier and sequence, so this material had nowh
   needn't be one of them; _Make it a modifier_ and _Make it a figure_ **drop** where the note
   led, after a warning, rather than carry it onto a variant or figure; a sequence's _Often next_
   lists note targets **after** what other sequences show, since those are what was danced.
+- Modifier groups (phase 3, Oliver, 2026-12-28): only a **sequence step** picks group variants.
+  A note gets no "danced as" (a variant plus picks); its text can say it.
 
 ## Alternatives considered
 

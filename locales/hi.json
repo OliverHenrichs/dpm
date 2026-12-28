@@ -999,5 +999,8 @@
   "modifierGroupNotesHint": "नोट उस बात को रखते हैं जिसका किसी संस्करण में अभी नाम नहीं है।",
   "groupNoteDeleteMessage": "नोट और उसके वीडियो इस समूह से हटा दिए जाएँगे।",
   "groupNoteToModifierHint": "इसके वीडियो और टेक्स्ट {{name}} में एक नया संस्करण बन जाएँगे, और नोट हट जाएगा।",
-  "groupNoteToModifierConfirm": "संस्करण बनाएँ"
+  "groupNoteToModifierConfirm": "संस्करण बनाएँ",
+  "sequenceStepPick": "{{group}}: {{variant}}",
+  "sequenceGroupPickOne": "{{name}} · एक चुनें",
+  "modifierGroupHeading": "{{name}}:"
 }

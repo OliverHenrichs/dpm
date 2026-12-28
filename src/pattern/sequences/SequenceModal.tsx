@@ -70,6 +70,7 @@ const SequenceSheet: React.FC<{
     patterns,
     patternTypes,
     modifiers,
+    modifierGroups,
     sequences,
     isReadonly,
     saveSequence,
@@ -87,6 +88,7 @@ const SequenceSheet: React.FC<{
         patterns={patterns}
         patternTypes={patternTypes}
         modifiers={modifiers}
+        groups={modifierGroups}
         dance={activeList?.dance}
         sequences={sequences}
         onSave={async (edited) => {
@@ -120,7 +122,8 @@ const SequenceView: React.FC<{
   onEdit?: () => void;
 }> = ({ sequence, onClose, onEdit }) => {
   const { t } = useTranslation();
-  const { activeList, patterns, patternTypes, modifiers } = usePatternCrud();
+  const { activeList, patterns, patternTypes, modifiers, modifierGroups } =
+    usePatternCrud();
   const playback = useSequencePlayback(sequence.steps);
   const scrollRef = useRef<ScrollView>(null);
   const follow = useFollowStep(scrollRef, playback.current, playback.playing);
@@ -198,6 +201,7 @@ const SequenceView: React.FC<{
                 patterns={patterns}
                 patternTypes={patternTypes}
                 modifiers={modifiers}
+                groups={modifierGroups}
                 current={seeks && index === playback.current}
                 onLayout={follow.onRowLayout(index)}
                 onPlay={seeks ? () => playback.playStep(index) : undefined}

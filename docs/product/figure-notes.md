@@ -80,6 +80,36 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
   in **published** lists (only links, no transcripts, and not when a note was added; a note whose
   only videos were on the phone keeps its text, or goes).
 
+### Modifier groups
+
+A **modifier group** (phase 3 of #186) is a family of universal modifiers, such as anchor
+variants, with the principle they share written once. A figure is danced with at most one
+variant of each group, beside its one attached variant.
+
+- **+ → New group** in the Modifiers tab: a name, a position (_Entry_, _During_, _Exit_) that
+  its variants all take, and a description. At most 20 per list. Each group is a card above the
+  other modifiers: its name, "Group · Exit · universal", its description, its **variants** (the
+  universal modifiers in it, as the tab's rows), _+ Variant_, and its **notes**. Sorting and the
+  filter apply within each; a search also matches a group's name, description and notes.
+- The modifier form gives a universal modifier **Group (optional)**: picking one sets its
+  position to the group's and locks it. An attached modifier can't be in a group. _+ Variant_
+  opens the form with the group set.
+- A group's **notes** are as a figure's, without _Where in the figure_ or _Leads into_. _Make it
+  a modifier_ on one asks for a name and makes a new universal modifier in the group, with the
+  note's videos and its text as description; the note goes.
+- **Editing a group** moves its variants to its new position. **Deleting a group** asks first:
+  its variants stay as universal modifiers outside a group, its notes are deleted.
+- A **sequence step** picks at most one variant per group, in a row per group under its variant
+  strip ("Anchor · pick one", _None_), and reads "with Inside Turn · Anchor: …"; the variant
+  strip leaves grouped modifiers out. A pick changes no counts ([sequences.md](sequences.md)).
+- In a figure's details and form, a group's variants follow the other universal modifiers under
+  its name ("Anchor:"). Reels and the Map treat them as universal modifiers.
+- Moving a modifier into a group makes a step's variant of it that group's pick (unless the step
+  already has one there); taking it out, or deleting the group, makes a pick the step's variant
+  when that is free. Deleting a modifier removes its picks.
+- Groups, their notes and picks come along in exports (3.17) and published lists, cleaned as
+  figure notes are. A read-only list shows them without editing.
+
 ## Rules that must always hold
 
 | Rule                                                                                      | Guarded by                                                                  |
@@ -103,17 +133,23 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 | Ways in lists every note leading into the figure, and nothing else                        | `__tests__/components/NoteLeadsUI.test.tsx`                                 |
 | Often next: sequences first, then notes' targets, at most five, each once                 | `__tests__/unit/noteLeads.test.ts`, `NoteLeadsUI.test.tsx`                  |
 | Converting a note that leads somewhere asks first                                         | `__tests__/components/NoteLeadsUI.test.tsx`                                 |
+| A grouped modifier is universal and has its group's position                              | `__tests__/unit/modifierGroups.test.ts`, `usePatternCrud.test.ts`           |
+| A step has at most one pick per group, and its variant is never a grouped modifier        | `__tests__/unit/modifierGroups.test.ts`, `sequences.test.tsx`               |
+| Group changes move a choice between variant and pick rather than drop it where it fits    | `__tests__/components/usePatternCrud.test.ts`                               |
+| Groups, their notes and picks round-trip; a damaged file can't leave a dangling id        | `__tests__/unit/ExportImportRoundTrip.test.ts`, `modifierGroups.test.ts`    |
+| A read-only list shows groups and their notes without changing them                       | `__tests__/components/modifierGroupsTab.test.tsx`                           |
 
 ## Not built yet
 
-Later phases of #186: modifier groups (no rhythm on their variants for now), connections on the
-Map. Leads from a figure without a note, and counts or rhythm on a lead, are left out. Left out on purpose: notes that belong to no figure, subscribers
+The last phase of #186: connections on the Map. Counts or rhythm on group variants, attached
+modifiers in groups, picks on notes or on _Leads into_ targets, and groups across lists are left
+out. Leads from a figure without a note, and counts or rhythm on a lead, are left out. Left out on purpose: notes that belong to no figure, subscribers
 suggesting notes, notes in Reels, a note badge on the Map's boxes, and universal modifiers as a
 target of _Make it a modifier_.
 
 ## Code
 
-`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`; `convertNote.ts` and `NoteToModifier.tsx`, _Make it a modifier_ and _Make it a figure_; `useNoteVideoTools.tsx`; `leads.ts`, `NoteLeadsInput.tsx`, `LeadPicker.tsx` and `WaysIn.tsx`, where a note leads), notes' videos in `replaceVideoInPattern` and `applyRefReplacements`, `saveNote`, `deleteNote`, `noteToModifier` and `noteToFigure` in `usePatternCrud`, the
+`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`; `convertNote.ts` and `NoteToModifier.tsx`, _Make it a modifier_ and _Make it a figure_; `useNoteVideoTools.tsx`; `leads.ts`, `NoteLeadsInput.tsx`, `LeadPicker.tsx` and `WaysIn.tsx`, where a note leads), notes' videos in `replaceVideoInPattern` and `applyRefReplacements`, `saveNote`, `deleteNote`, `noteToModifier` and `noteToFigure` in `usePatternCrud`; groups in `src/pattern/list/modifierGroups.ts`, `ModifierGroupCard.tsx`, `ModifierGroupForm.tsx` and `src/pattern/notes/GroupNotes.tsx`, with `saveModifierGroup`, `deleteModifierGroup`, `saveGroupNote`, `deleteGroupNote` and `groupNoteToModifier`; the
 importer's repairs in `src/pattern/data/validation/normalizeList.ts`.
 
 ## Decisions

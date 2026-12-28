@@ -15,6 +15,7 @@ import {
 import type { Dance } from "@/src/pattern/types/Dance";
 import {
   IModifier,
+  IModifierGroup,
   IPattern,
   ISequence,
   ISequenceStep,
@@ -74,6 +75,8 @@ interface SequenceFormProps {
   patterns: IPattern[];
   patternTypes: PatternType[];
   modifiers: IModifier[];
+  /** The list's modifier groups, for a figure step's picks. */
+  groups?: IModifierGroup[];
   dance?: Dance;
   /** The list's sequences, for the picker's _Often next_ (`nextStepHints`). */
   sequences?: ISequence[];
@@ -99,6 +102,7 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
   patterns,
   patternTypes,
   modifiers,
+  groups = [],
   dance,
   sequences,
   onSave,
@@ -412,6 +416,7 @@ const SequenceForm: React.FC<SequenceFormProps> = ({
                 patterns={patterns}
                 patternTypes={patternTypes}
                 modifiers={modifiers}
+                groups={groups}
                 current={seeks && index === playback.current}
                 onLayout={follow.onRowLayout(index)}
                 edit={{
