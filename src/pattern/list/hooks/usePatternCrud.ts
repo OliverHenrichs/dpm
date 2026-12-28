@@ -40,6 +40,12 @@ import {
 } from "@/src/pattern/list/typeMoves";
 import { cleanNote, MAX_NOTES } from "@/src/pattern/notes/notes";
 import {
+  cleanLeadsOf,
+  cleanOptions,
+  targetCheckFor,
+  withOptions,
+} from "@/src/pattern/notes/leads";
+import {
   NoteModifierTarget,
   refsWithNote,
   withoutNote,
@@ -216,12 +222,14 @@ export function usePatternCrud(): PatternCrud {
       // A draft opened before an anonymization job finished still holds the original
       // video; saving it must not put the original back.
       const updated = applyReplacements(pattern as IPattern);
+      const edited = patterns.map((p) => (p.id === updated.id ? updated : p));
+      // A variant taken off the figure leaves notes leading into the plain figure.
       await commitPatterns(
-        patterns.map((p) => (p.id === updated.id ? updated : p)),
+        cleanLeadsOf(edited, targetCheckFor(edited, modifiers)),
       );
       return true;
     },
-    [isReadonly, patterns, commitPatterns],
+    [isReadonly, patterns, modifiers, commitPatterns],
   );
 
   const deletePattern = useCallback(
@@ -232,8 +240,13 @@ export function usePatternCrud(): PatternCrud {
       // the network layout cannot place a node whose prerequisites are not all
       // positioned, so the dependent — and its whole subtree — would vanish
       // from the graph with no error. See src/pattern/graph/AGENTS.md, "Prerequisite integrity".
-      const remaining = repairDanglingPrerequisites(
+      const repaired = repairDanglingPrerequisites(
         patterns.filter((p) => p.id !== id),
+      );
+      // Notes that led into it lead there no more; an option left empty goes.
+      const remaining = cleanLeadsOf(
+        repaired,
+        targetCheckFor(repaired, modifiers),
       );
       // Steps of the figure in a sequence become free steps with its name, so the sequence
       // keeps its shape. The list goes first: should the patterns' write fail, the figure is
@@ -313,12 +326,17 @@ export function usePatternCrud(): PatternCrud {
         withoutVariant(activeList.sequences, modifierId),
       );
       // Scrub the modifier from every pattern that attached it.
-      const updatedPatterns = patterns.map((p) => ({
+      const scrubbed = patterns.map((p) => ({
         ...p,
         modifierRefs: (p.modifierRefs ?? []).filter(
           (ref) => ref.modifierId !== modifierId,
         ),
       }));
+      // Notes leading into its variants lead into the plain figures.
+      const updatedPatterns = cleanLeadsOf(
+        scrubbed,
+        targetCheckFor(scrubbed, updatedList.modifiers),
+      );
       await updateActiveList(updatedList, updatedPatterns);
       await updatePatterns(updatedPatterns);
       return true;
@@ -383,8 +401,13 @@ export function usePatternCrud(): PatternCrud {
     async (patternId: number, note: IFigureNote) => {
       if (isReadonly) return false;
       const pattern = patterns.find((p) => p.id === patternId);
-      const cleaned = cleanNote(note);
-      if (!pattern || !cleaned) return false;
+      const shaped = cleanNote(note);
+      if (!pattern || !shaped) return false;
+      // Where it leads, as the list can hold it: figures it has, variants they can be danced as.
+      const cleaned = withOptions(
+        shaped,
+        cleanOptions(shaped.leadsInto, targetCheckFor(patterns, modifiers)),
+      );
       const notes = pattern.notes ?? [];
       const existing = notes.find((n) => n.id === cleaned.id);
       if (!existing && notes.length >= MAX_NOTES) return false;
@@ -404,7 +427,7 @@ export function usePatternCrud(): PatternCrud {
       );
       return true;
     },
-    [isReadonly, patterns, commitPatterns],
+    [isReadonly, patterns, modifiers, commitPatterns],
   );
 
   const noteToModifier = useCallback(

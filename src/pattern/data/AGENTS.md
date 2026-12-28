@@ -107,7 +107,7 @@ modals" in `src/pattern/list/AGENTS.md`.
 
 ## Export / import format
 
-Version `"3.15.0"`: `exportDataVersion` and `IPatternListExportData` in `types/IExportData.ts`:
+Version `"3.16.0"`: `exportDataVersion` and `IPatternListExportData` in `types/IExportData.ts`:
 
 ```ts
 { version, exportDate, includesVideos, includesTranscripts?, patternLists: PatternListWithPatterns[], videos: { [localPath]: base64 } }
@@ -153,9 +153,8 @@ Version history (what each minor added):
   dropped quietly. Template modifiers bring a translated one (`TemplateModifier.descriptionKey`).
 - **3.9** `ISuggestionPolicy.edits` (`true` or absent), whether subscribers may also suggest
   changes to existing figures (`src/pattern/suggestions/`). Anything but `true` is dropped.
-- **3.10** `IPatternList.laneOrder`, the timeline's lanes as the user dragged them (type ids, top
-  to bottom; `src/pattern/graph/`). Only ids of the list's types are kept, each once; nothing
-  left drops the key, which means the automatic order.
+- **3.10** `IPatternList.laneOrder` (type ids, top to bottom). Only the list's types, each once;
+  none left drops the key (the automatic order).
 - **3.11** `IPatternList.levels` (`{ id, name }`). Kept: unique ids with a non-blank name, at
   most `MAX_LEVELS`; nothing left drops the key.
 - **3.12** `IPatternModifierRef.overrides` (`parseOverrides`); bad fields dropped quietly, a
@@ -165,6 +164,7 @@ Version history (what each minor added):
 - **3.14** `ISequence.video` (handled as a figure's video) and a step's `at`; a bad mark is
   dropped quietly, and the marks go with the video (`withSequenceVideo`).
 - **3.15** `IPattern.alsoCalled`, `notes` (`src/pattern/notes/`, `mapNoteVideos`).
+- **3.16** a note's `leadsInto`, `carriesOn`; targets checked after all figures (`leads.ts`).
 
 ## Shared list context
 

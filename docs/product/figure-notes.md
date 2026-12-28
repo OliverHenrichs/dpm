@@ -61,6 +61,9 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 - **Deleting a figure** deletes its notes; the question says how many.
 - A **read-only** list shows notes, without _Add_, _Edit_ or _Delete_, and hides the section
   when the figure has none.
+- A note can also say where it **leads** (export 3.16, phase 2 of #186, not on screen yet;
+  [`docs/plans/note-leads-into.md`](../plans/note-leads-into.md)). Deleting a figure takes it
+  out of every note's options, and a deleted variant leaves the plain figure.
 - Notes and other names come along in **exports** (a note's videos as a figure's: files only in
   an export with videos, transcripts only when chosen; a note left with nothing is dropped) and
   in **published** lists (only links, no transcripts, and not when a note was added; a note whose

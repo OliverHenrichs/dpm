@@ -25,6 +25,7 @@ import {
 import {
   IModifier,
   IFigureNote,
+  INoteOption,
   IPattern,
   IPatternModifierRef,
   ISequence,
@@ -37,6 +38,11 @@ import {
   ModifierPosition,
 } from "@/src/pattern/types/IPatternList";
 import { generateUUID, PatternType } from "@/src/pattern/types/PatternType";
+import {
+  cleanLeadsOf,
+  cleanOptions,
+  targetCheckFor,
+} from "@/src/pattern/notes/leads";
 import {
   cleanAlsoCalled,
   isKeepableNote,
@@ -440,9 +446,10 @@ function normalizePatterns(
     );
   }
 
-  // Second pass: a prerequisite can only be checked against the survivors.
+  // Second pass: a prerequisite, and where a note leads, can only be checked against the
+  // survivors.
   const survivingIds = new Set(firstPass.map((p) => p.id));
-  return firstPass.map((pattern) => {
+  const repaired = firstPass.map((pattern) => {
     const kept = pattern.prerequisites.filter(
       (id) => survivingIds.has(id) && id !== pattern.id,
     );
@@ -458,6 +465,7 @@ function normalizePatterns(
       ? pattern
       : { ...pattern, prerequisites: kept };
   });
+  return cleanLeadsOf(repaired, targetCheckFor(repaired, modifiers));
 }
 
 /** `{ [key]: value }` when there is a value, else nothing, so the key is absent. */
@@ -501,9 +509,29 @@ function normalizeNotes(
       ...(tags.length > 0 && { tags }),
       ...(isTimestamp(entry.createdAt) && { createdAt: entry.createdAt }),
     };
+    // 3.16. Where it leads: the shape here, the figures and variants once all are read.
+    const leadsInto = cleanOptions(normalizeOptions(entry.leadsInto));
+    if (leadsInto) note.leadsInto = leadsInto;
+    if (entry.carriesOn === true) note.carriesOn = true;
     if (isKeepableNote(note)) notes.push(note);
   }
   return notes.length > 0 ? notes : undefined;
+}
+
+/** 3.16. A note's options as written: objects with a list of figure ids, each maybe a variant. */
+function normalizeOptions(raw: unknown): INoteOption[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.filter(isObject).map((option) => ({
+    id: isNonEmptyString(option.id) ? option.id : "",
+    targets: (Array.isArray(option.targets) ? option.targets : [])
+      .filter(isObject)
+      .filter((t) => isInteger(t.patternId))
+      .map((t) => ({
+        patternId: t.patternId as number,
+        ...(isNonEmptyString(t.modifierId) && { modifierId: t.modifierId }),
+      })),
+    ...(typeof option.text === "string" && { text: option.text }),
+  }));
 }
 
 function isSuggestionPolicy(v: unknown): v is ISuggestionPolicy {

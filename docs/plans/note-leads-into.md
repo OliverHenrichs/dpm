@@ -103,7 +103,9 @@ interface INoteTarget {
 
 ## Order of work (one PR each)
 
-1. Data model, normalizing, export 3.16.0, sharing; deleting figures and modifiers.
+1. Data model, normalizing, export 3.16.0, sharing; deleting figures and modifiers. **Built**
+   (`src/pattern/notes/leads.ts`); a figure's variant taken off it also turns a target into the
+   plain figure.
 2. Leads into in the note form (picker sheet, options, Carries on), on the note's row and in the
    open note; Ways in on the target.
 3. Often next from notes, search over option lines, the website's notes section, and the specs

@@ -226,6 +226,29 @@ export interface IFigureNote {
   tags?: string[];
   /** Epoch milliseconds when the note was added. */
   createdAt?: number;
+  /**
+   * Where it can lead (phase 2 of #186): alternatives, at most `MAX_NOTE_OPTIONS`. Absent rather
+   * than empty.
+   */
+  leadsInto?: INoteOption[];
+  /** _Carries on_: the figure can also go on as usual. Absent = not said. */
+  carriesOn?: true;
+}
+
+/** One way a note can lead: one or more figures, any of which it ends in, and a line. */
+export interface INoteOption {
+  id: string; // UUID
+  /** 1 to `MAX_OPTION_TARGETS` figures of the list, each once. */
+  targets: INoteTarget[];
+  /** At most `MAX_OPTION_TEXT` characters. Absent rather than empty. */
+  text?: string;
+}
+
+/** A figure a note leads into, optionally danced as a variant. */
+export interface INoteTarget {
+  patternId: number;
+  /** A modifier attached to that figure, or a universal one. Absent = the plain figure. */
+  modifierId?: string;
 }
 
 export interface IVideoReference {

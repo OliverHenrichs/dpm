@@ -26,8 +26,9 @@ export const SUPPORTED_MAJOR = 3;
  * 13: lists may carry `sequences` (named runs of their figures in dancing order).
  * 14: a sequence may carry a `video`, its steps `at` (where each starts in it).
  * 15: figures may carry `alsoCalled` (other names) and `notes` (what was learned, unnamed).
+ * 16: a note may carry `leadsInto` (options of figures it can lead into) and `carriesOn`.
  */
-export const SUPPORTED_MINOR = 15;
+export const SUPPORTED_MINOR = 16;
 
 export interface ParsedVersion {
   major: number;
