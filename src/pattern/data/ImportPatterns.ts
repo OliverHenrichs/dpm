@@ -127,9 +127,34 @@ export async function importPatternLists(): Promise<IImportPatternListResult> {
           updatedSequences.push(withSequenceVideo(sequence, video));
         }
       }
+      // A modifier group's notes' videos, restored as a figure's notes'.
+      let updatedGroups = list.modifierGroups;
+      if (list.modifierGroups) {
+        updatedGroups = [];
+        for (const group of list.modifierGroups) {
+          const notes = [];
+          for (const note of group.notes ?? []) {
+            const videoRefs = await addVideoRefs(
+              `group:${group.id}+note:${note.id}`,
+              { list: list.name, modifier: group.name },
+              note.videoRefs,
+              data,
+              warnings,
+            );
+            notes.push({ ...note, videoRefs });
+          }
+          updatedGroups.push(
+            mapNoteVideos(
+              { ...group, ...(group.notes && { notes }) },
+              (refs) => refs,
+            ),
+          );
+        }
+      }
       updatedLists.push({
         ...list,
         ...(updatedSequences && { sequences: updatedSequences }),
+        ...(updatedGroups && { modifierGroups: updatedGroups }),
         modifiers: updatedModifiers,
         patterns: updatedPatterns,
       });

@@ -33,6 +33,7 @@ import {
 } from "@/src/firebase/firestoreAccess";
 import {
   publishedModifiers,
+  publishedGroups,
   publishedSequences,
   publishedPattern,
 } from "@/src/firebase/publishedContent";
@@ -133,6 +134,9 @@ export async function publishList(
       modifiers: publishedModifiers(listBase.modifiers ?? []),
       ...(listBase.sequences && {
         sequences: publishedSequences(listBase.sequences),
+      }),
+      ...(listBase.modifierGroups && {
+        modifierGroups: publishedGroups(listBase.modifierGroups),
       }),
       shareCode,
     },

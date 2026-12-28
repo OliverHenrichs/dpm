@@ -8,6 +8,7 @@ import * as Sharing from "expo-sharing";
 import { mapNoteVideos } from "@/src/pattern/notes/notes";
 import {
   IFigureNote,
+  IModifierGroup,
   IPattern,
   ISequence,
   IVideoReference,
@@ -173,9 +174,36 @@ async function createExportData(
         );
       }
     }
+    // A modifier group's notes' videos, as a figure's notes'; a note left with nothing goes.
+    let exportedGroups: IModifierGroup[] | undefined;
+    if (list.modifierGroups) {
+      exportedGroups = [];
+      for (const group of list.modifierGroups) {
+        const notes: IFigureNote[] = [];
+        for (const note of group.notes ?? []) {
+          const refs = await portable(
+            note.videoRefs,
+            `group:${group.id}+note:${note.id}`,
+          );
+          notes.push({
+            ...note,
+            videoRefs: (includeVideos ? note.videoRefs : refs).map((ref) =>
+              includeTranscripts ? ref : withoutTranscript(ref),
+            ),
+          });
+        }
+        exportedGroups.push(
+          mapNoteVideos(
+            { ...group, ...(group.notes && { notes }) },
+            (refs) => refs,
+          ),
+        );
+      }
+    }
     exportedLists.push({
       ...list,
       ...(exportedSequences && { sequences: exportedSequences }),
+      ...(exportedGroups && { modifierGroups: exportedGroups }),
       modifiers: exportedModifiers,
       readonly: exportAsReadonly ? true : undefined,
       // The share key lets whoever holds it take over the published list. An

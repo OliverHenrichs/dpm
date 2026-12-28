@@ -1205,4 +1205,128 @@ describe("usePatternCrud", () => {
       ]);
     });
   });
+
+  describe("modifier groups", () => {
+    const universal = (name: string, extra: Partial<IModifier> = {}) => ({
+      ...modifier(name),
+      universal: true,
+      position: "amends" as const,
+      ...extra,
+    });
+    const group = { id: "g", name: "Anchor", position: "postfix" as const };
+    const withStep = (step: Record<string, unknown>) => ({
+      sequences: [
+        {
+          id: "q",
+          name: "Combo",
+          createdAt: 1,
+          steps: [{ kind: "figure" as const, id: "s", patternId: 1, ...step }],
+        },
+      ],
+    });
+
+    it("saves a group as cleanGroup makes it, and its variants take its position", async () => {
+      const a = universal("a", { groupId: "g" });
+      const { result, list } = await mountCrud([pattern(1)], {
+        modifiers: [a],
+        modifierGroups: [group],
+      });
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.saveModifierGroup({
+          ...group,
+          name: " Anchor ",
+          position: "prefix",
+        });
+      });
+      expect(ok).toBe(true);
+      const stored = await storedList(list.id);
+      expect(stored.modifierGroups).toEqual([{ ...group, position: "prefix" }]);
+      expect(stored.modifiers[0].position).toBe("prefix");
+    });
+
+    it("refuses a blank name and a group past the limit", async () => {
+      const many = Array.from({ length: 20 }, (_, i) => ({
+        ...group,
+        id: `g${i}`,
+      }));
+      const { result } = await mountCrud([], { modifierGroups: many });
+      let blank: boolean | undefined;
+      let tooMany: boolean | undefined;
+      await act(async () => {
+        blank = await result.current.saveModifierGroup({ ...group, name: " " });
+        tooMany = await result.current.saveModifierGroup(group);
+      });
+      expect(blank).toBe(false);
+      expect(tooMany).toBe(false);
+    });
+
+    it("moves a step's variant to a pick when its modifier joins a group", async () => {
+      const a = universal("a");
+      const { result, list } = await mountCrud([pattern(1)], {
+        modifiers: [a],
+        modifierGroups: [group],
+        ...withStep({ modifierId: a.id }),
+      });
+      await act(async () => {
+        await result.current.editModifier({ ...a, groupId: "g" });
+      });
+      const stored = await storedList(list.id);
+      expect(stored.modifiers[0].position).toBe("postfix");
+      expect(stored.sequences![0].steps[0]).toEqual({
+        kind: "figure",
+        id: "s",
+        patternId: 1,
+        picks: [a.id],
+      });
+    });
+
+    it("deleting a group keeps its variants, and a pick becomes the variant", async () => {
+      const a = universal("a", { groupId: "g", position: "postfix" });
+      const { result, list } = await mountCrud([pattern(1)], {
+        modifiers: [a],
+        modifierGroups: [
+          { ...group, notes: [{ id: "n", text: "x", videoRefs: [] }] },
+        ],
+        ...withStep({ picks: [a.id] }),
+      });
+      await act(async () => {
+        await result.current.deleteModifierGroup("g");
+      });
+      const stored = await storedList(list.id);
+      expect(stored).not.toHaveProperty("modifierGroups");
+      expect(stored.modifiers[0]).not.toHaveProperty("groupId");
+      expect(stored.sequences![0].steps[0]).toMatchObject({ modifierId: a.id });
+      expect(stored.sequences![0].steps[0]).not.toHaveProperty("picks");
+    });
+
+    it("deleting a modifier drops it as a pick", async () => {
+      const a = universal("a", { groupId: "g", position: "postfix" });
+      const { result, list } = await mountCrud([pattern(1)], {
+        modifiers: [a],
+        modifierGroups: [group],
+        ...withStep({ picks: [a.id] }),
+      });
+      await act(async () => {
+        await result.current.deleteModifier(a.id);
+      });
+      const stored = await storedList(list.id);
+      expect(stored.sequences![0].steps[0]).not.toHaveProperty("picks");
+    });
+
+    it("changes nothing on a read-only list", async () => {
+      const { result } = await mountCrud([], {
+        readonly: true,
+        modifierGroups: [group],
+      });
+      let saved: boolean | undefined;
+      let deleted: boolean | undefined;
+      await act(async () => {
+        saved = await result.current.saveModifierGroup(group);
+        deleted = await result.current.deleteModifierGroup("g");
+      });
+      expect(saved).toBe(false);
+      expect(deleted).toBe(false);
+    });
+  });
 });

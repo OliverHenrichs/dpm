@@ -22,6 +22,27 @@ export interface IModifier {
   videoRefs: IVideoReference[]; // only used when universal === true
   /** What the modifier changes, in a sentence. Optional; absent rather than empty. */
   description?: string;
+  /**
+   * The group it is a variant of (`IModifierGroup`, #186 phase 3). Only on a universal modifier,
+   * whose position is then the group's. Absent = in no group.
+   */
+  groupId?: string;
+}
+
+/**
+ * A family of universal modifiers, such as anchor variants (#186, phase 3): the principle written
+ * once, and the rule that a figure is danced with at most one of them at a time, beside its one
+ * variant. Its own notes hold variants that have no name yet.
+ */
+export interface IModifierGroup {
+  id: string; // UUID
+  name: string;
+  /** Its variants' position. */
+  position: ModifierPosition;
+  /** The principle. Absent rather than empty. */
+  description?: string;
+  /** As a figure's notes, without a position or where they lead. Absent rather than empty. */
+  notes?: IFigureNote[];
 }
 
 /**
@@ -116,6 +137,8 @@ export interface IPatternList {
    * at most `MAX_SEQUENCES`. Absent rather than empty. Published and exported with the list.
    */
   sequences?: ISequence[];
+  /** Families of its universal modifiers (`modifierGroups.ts`). Absent rather than empty. */
+  modifierGroups?: IModifierGroup[];
 }
 
 /** A named, ordered run of a list's figures: a routine, a Rallye, a workshop combination. */
@@ -144,8 +167,13 @@ export interface ISequenceFigureStep {
   kind: "figure";
   id: string;
   patternId: number;
-  /** The variant danced: a universal modifier, or one attached to that figure. Absent = plain. */
+  /**
+   * The variant danced: a universal modifier outside a group, or one attached to that figure.
+   * Absent = plain.
+   */
   modifierId?: string;
+  /** Grouped modifiers danced with it, at most one per group. Absent rather than empty. */
+  picks?: string[];
   note?: string;
   /** Seconds into the sequence's video where the step starts, set by marking. Absent = unmarked. */
   at?: number;

@@ -27,8 +27,9 @@ export const SUPPORTED_MAJOR = 3;
  * 14: a sequence may carry a `video`, its steps `at` (where each starts in it).
  * 15: figures may carry `alsoCalled` (other names) and `notes` (what was learned, unnamed).
  * 16: a note may carry `leadsInto` (options of figures it can lead into) and `carriesOn`.
+ * 17: `modifierGroups` on a list, a modifier's `groupId`, a step's `picks`.
  */
-export const SUPPORTED_MINOR = 16;
+export const SUPPORTED_MINOR = 17;
 
 export interface ParsedVersion {
   major: number;

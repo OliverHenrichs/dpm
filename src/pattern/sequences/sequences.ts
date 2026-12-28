@@ -13,6 +13,7 @@ import { generateUUID, PatternType } from "@/src/pattern/types/PatternType";
 import { effectiveVariant } from "@/src/pattern/types/VariantOverrides";
 import { fuzzyFilter } from "@/src/common/utils/fuzzyMatch";
 import { formatTime } from "@/src/common/utils/TImeUtils";
+import { fitStep } from "@/src/pattern/list/modifierGroups";
 
 /*
  * Sequences (#136): named runs of a list's figures in dancing order. Pure logic, shared by the
@@ -237,14 +238,19 @@ export function cleanSequence(
       }
       const pattern = patterns.find((p) => p.id === step.patternId);
       const variant = stepVariant(step, pattern, modifiers);
-      return {
-        kind: "figure",
-        id: step.id,
-        patternId: step.patternId,
-        ...(variant && { modifierId: variant.id }),
-        ...(note && { note }),
-        ...at,
-      };
+      // Its variant and picks as the list's groups allow (`fitStep`).
+      return fitStep(
+        {
+          kind: "figure",
+          id: step.id,
+          patternId: step.patternId,
+          ...(variant && { modifierId: variant.id }),
+          ...(step.picks?.length && { picks: step.picks }),
+          ...(note && { note }),
+          ...at,
+        },
+        modifiers,
+      );
     });
   return {
     id: sequence.id,
