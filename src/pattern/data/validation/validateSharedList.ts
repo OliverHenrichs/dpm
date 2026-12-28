@@ -57,6 +57,11 @@ export function validateSharedList(
     ...(rest.sequences && {
       sequences: rest.sequences.map(webVideoOfSequence),
     }),
+    ...(rest.modifierGroups && {
+      modifierGroups: rest.modifierGroups.map((group) =>
+        mapNoteVideos(group, webVideos),
+      ),
+    }),
   };
 }
 

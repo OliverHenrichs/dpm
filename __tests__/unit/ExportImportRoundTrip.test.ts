@@ -21,6 +21,7 @@ import {
 } from "@/src/pattern/data/types/IExportData";
 import {
   IModifier,
+  IFigureNote,
   IPattern,
   ISequence,
   IVideoReference,
@@ -1034,7 +1035,7 @@ describe("export → import round trip", () => {
         listWith(figures(), { sequences: [marked(localRef(VIDEO_A))] }),
       ]);
 
-      expect(exported.version).toBe("3.16.0");
+      expect(exported.version).toBe("3.17.0");
       expect(Object.keys(exported.videos)).toEqual([VIDEO_A]);
       const [sequence] = importResult.patternLists![0].sequences!;
       expect(sequence.video!.type).toBe("local");
@@ -1153,7 +1154,7 @@ describe("export → import round trip", () => {
         ]),
       ]);
 
-      expect(exported.version).toBe("3.16.0");
+      expect(exported.version).toBe("3.17.0");
       expect(Object.keys(exported.videos)).toEqual([VIDEO_A]);
       const [figure] = importResult.patternLists![0].patterns;
       expect(figure.alsoCalled).toEqual(["Catapult"]);
@@ -1634,6 +1635,70 @@ describe("export → import round trip", () => {
         uri.includes("imported-"),
       );
       expect(imported).toHaveLength(1);
+    });
+  });
+
+  describe("modifier groups and picks (3.17)", () => {
+    const grouped = {
+      id: "m1",
+      name: "a placeholder anchor",
+      position: "postfix" as const,
+      universal: true,
+      videoRefs: [],
+      groupId: "g",
+    };
+    const lists = (notes: IFigureNote[]) => [
+      listWith([createTestPattern(TYPE.id, { id: 1, name: "Whip" })], {
+        modifiers: [grouped],
+        modifierGroups: [
+          {
+            id: "g",
+            name: "Anchor",
+            position: "postfix",
+            description: "Tension at the end",
+            notes,
+          },
+        ],
+        sequences: [
+          {
+            id: "q",
+            name: "Combo",
+            createdAt: 1,
+            steps: [{ kind: "figure", id: "s", patternId: 1, picks: ["m1"] }],
+          },
+        ],
+      }),
+    ];
+
+    it("brings back groups, a group note's embedded clip, links and picks", async () => {
+      seedBinaryFile(VIDEO_A, videoBytes(3));
+      const { importResult } = await roundTrip(
+        lists([{ id: "n", text: "slower", videoRefs: [localRef(VIDEO_A)] }]),
+      );
+      const [list] = importResult.patternLists!;
+      expect(list.modifiers[0].groupId).toBe("g");
+      expect(list.modifierGroups![0]).toMatchObject({
+        name: "Anchor",
+        description: "Tension at the end",
+      });
+      const [note] = list.modifierGroups![0].notes!;
+      expect(readFileBytes(note.videoRefs[0].value)).toEqual(videoBytes(3));
+      expect(list.sequences![0].steps[0]).toMatchObject({ picks: ["m1"] });
+      expect(importResult.warnings).toEqual([]);
+    });
+
+    it("without videos drops a group note that only had a clip", async () => {
+      seedBinaryFile(VIDEO_A, videoBytes(3));
+      const { importResult } = await roundTrip(
+        lists([
+          { id: "clip", videoRefs: [localRef(VIDEO_A)] },
+          { id: "words", text: "slower", videoRefs: [localRef(VIDEO_A)] },
+        ]),
+        { includeVideos: false },
+      );
+      expect(importResult.patternLists![0].modifierGroups![0].notes).toEqual([
+        { id: "words", text: "slower", videoRefs: [] },
+      ]);
     });
   });
 });

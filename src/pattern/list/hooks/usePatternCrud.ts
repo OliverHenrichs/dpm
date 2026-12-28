@@ -7,6 +7,7 @@ import { useCallback, useMemo } from "react";
 import {
   IFigureNote,
   IModifier,
+  IModifierGroup,
   IPattern,
   IPatternList,
   ISequence,
@@ -39,6 +40,11 @@ import {
   TypeMoves,
 } from "@/src/pattern/list/typeMoves";
 import { cleanNote, MAX_NOTES } from "@/src/pattern/notes/notes";
+import {
+  cleanGroup,
+  fitGroupsOf,
+  MAX_MODIFIER_GROUPS,
+} from "@/src/pattern/list/modifierGroups";
 import {
   cleanLeadsOf,
   cleanOptions,
@@ -75,6 +81,19 @@ export interface PatternCrud {
   addModifier: (modifier: NewModifier | IModifier) => Promise<boolean>;
   editModifier: (modifier: NewModifier | IModifier) => Promise<boolean>;
   deleteModifier: (modifierId: string) => Promise<boolean>;
+  /** The list's modifier groups (#186, phase 3). */
+  modifierGroups: IModifierGroup[];
+  /**
+   * Adds the group, or replaces the one with its id, as `cleanGroup` makes it; its variants take
+   * its position. False for a read-only list, a blank name, or a new one past
+   * `MAX_MODIFIER_GROUPS`.
+   */
+  saveModifierGroup: (group: IModifierGroup) => Promise<boolean>;
+  /**
+   * Removes the group and its notes; its variants stay as universal modifiers outside a group,
+   * and a step's pick of one becomes its variant when it has none (`fitGroupsOf`).
+   */
+  deleteModifierGroup: (groupId: string) => Promise<boolean>;
   /**
    * Adds the sequence, or replaces the one with its id, as `cleanSequence` makes it. False for a
    * read-only list, a blank name, a free step without text, or a new one past `MAX_SEQUENCES`.
@@ -153,6 +172,10 @@ export function usePatternCrud(): PatternCrud {
   );
   const modifiers = useMemo(() => activeList?.modifiers ?? [], [activeList]);
   const sequences = useMemo(() => activeList?.sequences ?? [], [activeList]);
+  const modifierGroups = useMemo(
+    () => activeList?.modifierGroups ?? [],
+    [activeList],
+  );
   const isReadonly = !!activeList?.readonly;
 
   /**
@@ -290,10 +313,13 @@ export function usePatternCrud(): PatternCrud {
     async (modifier: NewModifier | IModifier) => {
       if (!activeList || isReadonly || !modifier.name.trim()) return false;
       const newModifier: IModifier = { ...modifier, id: generateUUID() };
-      await updateActiveList({
-        ...activeList,
-        modifiers: [...modifiers, newModifier],
-      });
+      // A grouped one takes its group's position.
+      await updateActiveList(
+        fitGroupsOf({
+          ...activeList,
+          modifiers: [...modifiers, newModifier],
+        }),
+      );
       return true;
     },
     [activeList, isReadonly, modifiers, updateActiveList],
@@ -303,12 +329,15 @@ export function usePatternCrud(): PatternCrud {
     async (modifier: NewModifier | IModifier) => {
       if (!activeList || isReadonly || !("id" in modifier)) return false;
       if (!modifier.name.trim()) return false;
-      await updateActiveList({
-        ...activeList,
-        modifiers: modifiers.map((m) =>
-          m.id === modifier.id ? (modifier as IModifier) : m,
-        ),
-      });
+      // Into or out of a group, the steps' variants and picks move with it (`fitStep`).
+      await updateActiveList(
+        fitGroupsOf({
+          ...activeList,
+          modifiers: modifiers.map((m) =>
+            m.id === modifier.id ? (modifier as IModifier) : m,
+          ),
+        }),
+      );
       return true;
     },
     [activeList, isReadonly, modifiers, updateActiveList],
@@ -317,13 +346,15 @@ export function usePatternCrud(): PatternCrud {
   const deleteModifier = useCallback(
     async (modifierId: string) => {
       if (!activeList || isReadonly) return false;
-      // Steps danced with it become the plain figure.
-      const updatedList = withSequences(
-        {
-          ...activeList,
-          modifiers: modifiers.filter((m) => m.id !== modifierId),
-        },
-        withoutVariant(activeList.sequences, modifierId),
+      // Steps danced with it become the plain figure, and lose it as a pick.
+      const updatedList = fitGroupsOf(
+        withSequences(
+          {
+            ...activeList,
+            modifiers: modifiers.filter((m) => m.id !== modifierId),
+          },
+          withoutVariant(activeList.sequences, modifierId),
+        ),
       );
       // Scrub the modifier from every pattern that attached it.
       const scrubbed = patterns.map((p) => ({
@@ -349,6 +380,41 @@ export function usePatternCrud(): PatternCrud {
       updateActiveList,
       updatePatterns,
     ],
+  );
+
+  const saveModifierGroup = useCallback(
+    async (group: IModifierGroup) => {
+      if (!activeList || isReadonly) return false;
+      const cleaned = cleanGroup(group);
+      if (!cleaned) return false;
+      const exists = modifierGroups.some((g) => g.id === cleaned.id);
+      if (!exists && modifierGroups.length >= MAX_MODIFIER_GROUPS) return false;
+      const groups = exists
+        ? modifierGroups.map((g) => (g.id === cleaned.id ? cleaned : g))
+        : [...modifierGroups, cleaned];
+      await updateActiveList(
+        fitGroupsOf({ ...activeList, modifierGroups: groups }),
+      );
+      return true;
+    },
+    [activeList, isReadonly, modifierGroups, updateActiveList],
+  );
+
+  const deleteModifierGroup = useCallback(
+    async (groupId: string) => {
+      if (!activeList || isReadonly) return false;
+      if (!modifierGroups.some((g) => g.id === groupId)) return false;
+      const { modifierGroups: _g, ...rest } = activeList;
+      const groups = modifierGroups.filter((g) => g.id !== groupId);
+      await updateActiveList(
+        fitGroupsOf({
+          ...rest,
+          ...(groups.length > 0 && { modifierGroups: groups }),
+        }),
+      );
+      return true;
+    },
+    [activeList, isReadonly, modifierGroups, updateActiveList],
   );
 
   const saveSequence = useCallback(
@@ -620,6 +686,9 @@ export function usePatternCrud(): PatternCrud {
     addModifier,
     editModifier,
     deleteModifier,
+    modifierGroups,
+    saveModifierGroup,
+    deleteModifierGroup,
     saveSequence,
     deleteSequence,
     saveNote,

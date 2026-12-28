@@ -6,6 +6,7 @@ import { withSequenceVideo } from "@/src/pattern/sequences/sequences";
 import { mapNoteVideos } from "@/src/pattern/notes/notes";
 import {
   IModifier,
+  IModifierGroup,
   IPattern,
   ISequence,
   IVideoReference,
@@ -56,6 +57,24 @@ export function publishedModifiers(modifiers: IModifier[]): IModifier[] {
       ({ transcript: _t, ...ref }) => ref,
     ),
   }));
+}
+
+/**
+ * The list's modifier groups as they are published: their notes as a figure's (only URL videos,
+ * no transcripts, not when they were added; a note left with nothing goes).
+ */
+export function publishedGroups(groups: IModifierGroup[]): IModifierGroup[] {
+  return groups.map((group) =>
+    mapNoteVideos(
+      {
+        ...group,
+        ...(group.notes && {
+          notes: group.notes.map(({ createdAt: _c, ...note }) => note),
+        }),
+      },
+      (refs) => onlineVideos(refs).map(withoutTranscript),
+    ),
+  );
 }
 
 /**

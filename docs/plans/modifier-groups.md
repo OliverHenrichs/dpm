@@ -118,7 +118,8 @@ interface ISequenceFigureStep {
 ## Order of work (one PR each)
 
 1. Data model, normalizing, export 3.17.0, sharing; the moves between variant and pick in
-   `usePatternCrud` (group add/edit/delete, a modifier's group, deleting a modifier).
+   `usePatternCrud` (group add/edit/delete, a modifier's group, deleting a modifier). **Built**
+   (`src/pattern/list/modifierGroups.ts`, `saveModifierGroup`, `deleteModifierGroup`).
 2. Groups in the Modifiers tab: the group card, the group form, _Group_ in the modifier form,
    _+ Variant_, deleting a group; group notes with _Make it a modifier_; search.
 3. Picks on sequence steps (row, player, Map overlay label); the

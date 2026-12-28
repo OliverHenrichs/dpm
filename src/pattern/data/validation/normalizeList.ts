@@ -23,7 +23,15 @@ import {
   withSequenceVideo,
 } from "@/src/pattern/sequences/sequences";
 import {
+  cleanGroupNote,
+  fitGroupsOf,
+  MAX_GROUP_DESCRIPTION,
+  MAX_GROUP_NAME,
+  MAX_MODIFIER_GROUPS,
+} from "@/src/pattern/list/modifierGroups";
+import {
   IModifier,
+  IModifierGroup,
   IFigureNote,
   INoteOption,
   IPattern,
@@ -268,9 +276,49 @@ function normalizeModifiers(
         warnings,
       ),
       ...(description && { description }),
+      // 3.17. Kept when it is a string; `fitGroupsOf` drops it unless its group is there.
+      ...(isNonEmptyString(entry.groupId) && { groupId: entry.groupId }),
     });
   }
   return modifiers;
+}
+
+/**
+ * 3.17. The list's modifier groups: objects with an id not seen before and a name that is not
+ * blank, else dropped quietly; a known position (else _During_); description and notes as
+ * `cleanGroup` keeps them (notes read as a figure's, then without position or leads). At most
+ * `MAX_MODIFIER_GROUPS`. None left drops the key.
+ */
+function normalizeModifierGroups(
+  raw: unknown,
+  where: ImportMessageContext,
+  warnings: ImportMessage[],
+): IModifierGroup[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const groups: IModifierGroup[] = [];
+  const seen = new Set<string>();
+  for (const entry of raw) {
+    if (groups.length === MAX_MODIFIER_GROUPS) break;
+    if (!isObject(entry) || !isNonEmptyString(entry.id) || seen.has(entry.id))
+      continue;
+    const name = trimmedText(entry.name, MAX_GROUP_NAME);
+    if (!name) continue;
+    seen.add(entry.id);
+    const description = trimmedText(entry.description, MAX_GROUP_DESCRIPTION);
+    const notes = (normalizeNotes(entry.notes, where, warnings) ?? [])
+      .map(cleanGroupNote)
+      .filter((n): n is IFigureNote => !!n);
+    groups.push({
+      id: entry.id,
+      name,
+      position: MODIFIER_POSITIONS.includes(entry.position as ModifierPosition)
+        ? (entry.position as ModifierPosition)
+        : "amends",
+      ...(description && { description }),
+      ...(notes.length > 0 && { notes }),
+    });
+  }
+  return groups.length > 0 ? groups : undefined;
 }
 
 /**
@@ -624,11 +672,14 @@ function normalizeSteps(
       const variant = stepVariants(pattern, modifiers).find(
         (m) => m.id === entry.modifierId,
       );
+      // 3.17. Which of them are picks the list's groups decide afterwards (`fitGroupsOf`).
+      const picks = asStringArray(entry.picks);
       steps.push({
         kind: "figure",
         id: entry.id,
         patternId: pattern.id,
         ...(variant && { modifierId: variant.id }),
+        ...(picks.length > 0 && { picks }),
         ...(note && { note }),
         ...at,
       });
@@ -758,6 +809,11 @@ export function normalizeList(
 
   const patternTypes = normalizePatternTypes(raw.patternTypes, label, warnings);
   const modifiers = normalizeModifiers(raw.modifiers, label, warnings);
+  const modifierGroups = normalizeModifierGroups(
+    raw.modifierGroups,
+    label,
+    warnings,
+  );
   const patterns = normalizePatterns(
     raw.patterns,
     patternTypes,
@@ -777,7 +833,8 @@ export function normalizeList(
     warnings,
   );
   const now = Date.now();
-  return {
+  // 3.17. Group links and steps' variants and picks, once groups, modifiers and steps are read.
+  return fitGroupsOf({
     id: raw.id,
     name: asString(raw.name, ""),
     patternTypes,
@@ -811,6 +868,7 @@ export function normalizeList(
     ...(typeof raw.nextPatternId === "number" &&
       Number.isInteger(raw.nextPatternId) &&
       raw.nextPatternId > 0 && { nextPatternId: raw.nextPatternId }),
+    ...(modifierGroups && { modifierGroups }),
     patterns,
-  };
+  });
 }
