@@ -1,9 +1,13 @@
 import {
   formatClip,
   parseTime,
+  readClipTimes,
   validEndTime,
 } from "@/src/common/utils/TImeUtils";
-import { youTubeClipParams } from "@/src/common/utils/YouTubeUtils";
+import {
+  youTubeClipParams,
+  youTubeLinkStart,
+} from "@/src/common/utils/YouTubeUtils";
 
 describe("parseTime", () => {
   it.each([
@@ -58,5 +62,52 @@ describe("youTubeClipParams", () => {
 
   it("gives nothing for a video played whole", () => {
     expect(youTubeClipParams({})).toBeUndefined();
+  });
+});
+
+describe("readClipTimes", () => {
+  it("reads the start and end", () => {
+    expect(readClipTimes("1:30", "2:10", true)).toEqual({
+      startTime: 90,
+      endTime: 130,
+    });
+    expect(readClipTimes("", "", true)).toEqual({});
+  });
+
+  it("ignores a start that isn't a time, as before", () => {
+    expect(readClipTimes("soon", "", true)).toEqual({});
+  });
+
+  it("refuses an end that isn't a time or isn't after the start", () => {
+    expect(readClipTimes("", "later", true)).toEqual({
+      error: "endTimeInvalid",
+    });
+    expect(readClipTimes("1:30", "1:00", true)).toEqual({
+      error: "endTimeBeforeStart",
+    });
+  });
+
+  it("ignores the end where none is offered", () => {
+    expect(readClipTimes("1:30", "1:00", false)).toEqual({ startTime: 90 });
+  });
+});
+
+describe("youTubeLinkStart", () => {
+  it.each([
+    ["https://youtu.be/abc123?si=x&t=90", 90],
+    ["https://www.youtube.com/watch?v=abc123&t=1m30s", 90],
+    ["https://youtube.com/watch?v=abc123&t=1h2m3s", 3723],
+    ["https://youtu.be/abc123?start=42", 42],
+  ])("reads the start of %p", (url, seconds) => {
+    expect(youTubeLinkStart(url)).toBe(seconds);
+  });
+
+  it.each([
+    "https://youtu.be/abc123",
+    "https://youtu.be/abc123?t=0",
+    "https://youtu.be/abc123?t=soon",
+    "https://vimeo.com/42?t=90",
+  ])("finds no start in %p", (url) => {
+    expect(youTubeLinkStart(url)).toBeUndefined();
   });
 });

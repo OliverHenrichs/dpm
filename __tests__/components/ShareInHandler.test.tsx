@@ -109,6 +109,59 @@ describe("ShareInHandler", () => {
     ]);
   });
 
+  it("adds a shared YouTube link with the part to play (#145)", async () => {
+    const shared = "https://youtu.be/abc123?si=x&t=90";
+    mockShare = { text: shared, webUrl: shared };
+    const { list } = renderHandler();
+
+    // YouTube's "Start at" fills in the start.
+    expect(await screen.findByDisplayValue("1:30")).toBeOnTheScreen();
+    fireEvent.changeText(
+      screen.getByPlaceholderText("End time, YouTube only (e.g. 2:10)"),
+      "2:10",
+    );
+    fireEvent.press(screen.getByText("Whip"));
+
+    expect(await screen.findByText("Video added")).toBeOnTheScreen();
+    expect((await loadPatterns(list.id))[0].videoRefs[1]).toEqual({
+      type: "url",
+      value: shared,
+      startTime: 90,
+      endTime: 130,
+    });
+  });
+
+  it("keeps the sheet open on an end time before the start", async () => {
+    mockShare = { text: LINK, webUrl: LINK };
+    const { list } = renderHandler();
+
+    fireEvent.changeText(
+      await screen.findByPlaceholderText("Start time (e.g. 1:30 or 90)"),
+      "1:30",
+    );
+    fireEvent.changeText(
+      screen.getByPlaceholderText("End time, YouTube only (e.g. 2:10)"),
+      "1:00",
+    );
+    fireEvent.press(screen.getByText("Whip"));
+
+    expect(
+      await screen.findByText("The end time must come after the start time."),
+    ).toBeOnTheScreen();
+    expect((await loadPatterns(list.id))[0].videoRefs).toHaveLength(1);
+  });
+
+  it("offers no times for a link that isn't YouTube", async () => {
+    const vimeo = "https://vimeo.com/42";
+    mockShare = { text: vimeo, webUrl: vimeo };
+    renderHandler();
+
+    expect(await screen.findByText("Add the shared video")).toBeOnTheScreen();
+    expect(
+      screen.queryByPlaceholderText("Start time (e.g. 1:30 or 90)"),
+    ).toBeNull();
+  });
+
   it("says when nothing shared can be used", async () => {
     mockShare = { text: "See you Thursday!" };
     renderHandler();
