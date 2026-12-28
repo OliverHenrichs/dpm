@@ -7,3 +7,41 @@ export function formatTime(seconds: number): string {
     return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   return `${m}:${String(s).padStart(2, "0")}`;
 }
+
+/**
+ * Reads a time the user typed: seconds ("90"), "M:SS" or "H:MM:SS". Undefined when empty or
+ * not a time.
+ */
+export function parseTime(text: string): number | undefined {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  const texts = trimmed.split(":").map((part) => part.trim());
+  if (texts.some((part) => !part)) return undefined;
+  const parts = texts.map(Number);
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return undefined;
+  if (parts.length === 1) return parts[0];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return undefined;
+}
+
+/**
+ * The end time a video keeps (#145): a finite number after its start (or after 0). Anything
+ * else is dropped, and the video plays to its end.
+ */
+export function validEndTime(
+  startTime: number | undefined,
+  endTime: unknown,
+): number | undefined {
+  return typeof endTime === "number" &&
+    Number.isFinite(endTime) &&
+    endTime > (startTime ?? 0)
+    ? endTime
+    : undefined;
+}
+
+/** A video's part as shown on its tile: "1:30", "1:30–2:10" or "0:00–2:10". */
+export function formatClip(startTime?: number, endTime?: number): string {
+  const start = formatTime(startTime ?? 0);
+  return endTime != null ? `${start}–${formatTime(endTime)}` : start;
+}

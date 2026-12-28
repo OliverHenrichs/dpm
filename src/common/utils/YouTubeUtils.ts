@@ -1,7 +1,24 @@
+import type { IVideoReference } from "@/src/pattern/types/IPatternList";
 import {
   getVimeoThumbnailUrl,
   isVimeoUrl,
 } from "@/src/common/utils/VimeoUtils";
+
+/**
+ * The part of a YouTube video to play, as the embedded player's `start` and `end` (whole
+ * seconds, which is all the player takes). Undefined when the video plays whole.
+ */
+export function youTubeClipParams(
+  ref: Pick<IVideoReference, "startTime" | "endTime">,
+): { start?: number; end?: number } | undefined {
+  const start = ref.startTime != null ? Math.floor(ref.startTime) : undefined;
+  const end = ref.endTime != null ? Math.ceil(ref.endTime) : undefined;
+  if (start === undefined && end === undefined) return undefined;
+  return {
+    ...(start !== undefined && { start }),
+    ...(end !== undefined && { end }),
+  };
+}
 
 /** YouTube ids are 11 of these; the length is left loose, the characters are not. */
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{1,64}$/;
