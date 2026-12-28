@@ -1,4 +1,7 @@
-import type { IModifier } from "@/src/pattern/types/IPatternList";
+import type {
+  IModifier,
+  IModifierGroup,
+} from "@/src/pattern/types/IPatternList";
 import type { SortConfig } from "@/src/pattern/list/SortBottomSheet";
 
 /** What the Modifiers segment sorts by. `added` is the list's own order, oldest first. */
@@ -134,3 +137,63 @@ export const modifierPositionKey = (position: IModifier["position"]) =>
     : position === "postfix"
       ? "modifierPositionPostfix"
       : "modifierPositionAmends";
+
+/** A group and its variants as the Modifiers segment shows them. */
+export interface ModifierGroupEntry {
+  group: IModifierGroup;
+  variants: IModifier[];
+}
+
+/** Whether [name] (lower case, trimmed) is in the group's name, description or a note's text. */
+function groupTextMatches(group: IModifierGroup, name: string): boolean {
+  return [
+    group.name,
+    group.description,
+    ...(group.notes ?? []).map((n) => n.text),
+  ]
+    .filter((text): text is string => !!text)
+    .some((text) => text.toLowerCase().includes(name));
+}
+
+/**
+ * The Modifiers segment split for its group cards (#186, phase 3): each group with its variants
+ * filtered and sorted, then the modifiers outside groups. A group shows unless the filter rules
+ * out its position or universal modifiers, or a search matches neither it (name, description,
+ * notes) nor a variant; when the search matches the group itself, all its variants show.
+ */
+export function splitByGroup(
+  modifiers: IModifier[],
+  groups: IModifierGroup[],
+  filter: ModifierFilter,
+  sort: SortConfig<ModifierSortField>,
+): { groups: ModifierGroupEntry[]; ungrouped: IModifier[] } {
+  const ids = new Set(groups.map((g) => g.id));
+  const inGroup = (m: IModifier) => !!m.groupId && ids.has(m.groupId);
+  const name = filter.name.trim().toLowerCase();
+  const shown = groups.flatMap((group): ModifierGroupEntry[] => {
+    if (
+      filter.positions.length > 0 &&
+      !filter.positions.includes(group.position)
+    )
+      return [];
+    if (filter.kinds.length > 0 && !filter.kinds.includes("universal"))
+      return [];
+    const own = modifiers.filter((m) => m.groupId === group.id);
+    const matched = !!name && groupTextMatches(group, name);
+    const variants = sortModifiers(
+      filterModifiers(own, matched ? { ...filter, name: "" } : filter),
+      sort,
+    );
+    return !name || matched || variants.length > 0 ? [{ group, variants }] : [];
+  });
+  return {
+    groups: shown,
+    ungrouped: sortModifiers(
+      filterModifiers(
+        modifiers.filter((m) => !inGroup(m)),
+        filter,
+      ),
+      sort,
+    ),
+  };
+}

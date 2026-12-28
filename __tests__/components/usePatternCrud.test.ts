@@ -1328,5 +1328,110 @@ describe("usePatternCrud", () => {
       expect(saved).toBe(false);
       expect(deleted).toBe(false);
     });
+
+    describe("group notes", () => {
+      const note = { id: "n", text: "Hold the tension", videoRefs: [] };
+
+      it("adds a note without position or leads, dated, and edits it in place", async () => {
+        const { result, list } = await mountCrud([pattern(1)], {
+          modifierGroups: [group],
+        });
+        await act(async () => {
+          await result.current.saveGroupNote("g", {
+            ...note,
+            position: "prefix",
+            carriesOn: true,
+          });
+        });
+        let stored = await storedList(list.id);
+        const [saved] = stored.modifierGroups![0].notes!;
+        expect(saved).toEqual({
+          ...note,
+          createdAt: expect.any(Number),
+        });
+        await act(async () => {
+          await result.current.saveGroupNote("g", { ...saved, text: "Again" });
+        });
+        stored = await storedList(list.id);
+        expect(stored.modifierGroups![0].notes).toEqual([
+          { ...saved, text: "Again" },
+        ]);
+      });
+
+      it("refuses an unknown group and an empty note", async () => {
+        const { result } = await mountCrud([], { modifierGroups: [group] });
+        let unknown: boolean | undefined;
+        let empty: boolean | undefined;
+        await act(async () => {
+          unknown = await result.current.saveGroupNote("x", note);
+          empty = await result.current.saveGroupNote("g", {
+            id: "e",
+            text: " ",
+            videoRefs: [],
+          });
+        });
+        expect(unknown).toBe(false);
+        expect(empty).toBe(false);
+      });
+
+      it("deletes a note, the key going with the last one", async () => {
+        const { result, list } = await mountCrud([], {
+          modifierGroups: [{ ...group, notes: [note] }],
+        });
+        await act(async () => {
+          await result.current.deleteGroupNote("g", "n");
+        });
+        const stored = await storedList(list.id);
+        expect(stored.modifierGroups).toEqual([group]);
+      });
+
+      it("makes a note a new universal modifier in the group", async () => {
+        const video = { type: "url" as const, value: "https://youtu.be/x" };
+        const { result, list } = await mountCrud([], {
+          modifierGroups: [
+            { ...group, notes: [{ ...note, videoRefs: [video] }] },
+          ],
+        });
+        let blank: boolean | undefined;
+        let ok: boolean | undefined;
+        await act(async () => {
+          blank = await result.current.groupNoteToModifier("g", "n", " ");
+          ok = await result.current.groupNoteToModifier(
+            "g",
+            "n",
+            " Low anchor ",
+          );
+        });
+        expect(blank).toBe(false);
+        expect(ok).toBe(true);
+        const stored = await storedList(list.id);
+        expect(stored.modifierGroups).toEqual([group]);
+        expect(stored.modifiers).toEqual([
+          {
+            id: expect.any(String),
+            name: "Low anchor",
+            position: "postfix",
+            universal: true,
+            groupId: "g",
+            videoRefs: [video],
+            description: "Hold the tension",
+          },
+        ]);
+      });
+
+      it("changes nothing on a read-only list", async () => {
+        const { result } = await mountCrud([], {
+          readonly: true,
+          modifierGroups: [{ ...group, notes: [note] }],
+        });
+        const results: boolean[] = [];
+        await act(async () => {
+          results.push(await result.current.saveGroupNote("g", note));
+          results.push(await result.current.deleteGroupNote("g", "n"));
+          results.push(await result.current.groupNoteToModifier("g", "n", "a"));
+        });
+        expect(results).toEqual([false, false, false]);
+      });
+    });
   });
 });

@@ -7,6 +7,7 @@ import { persistPickedVideos } from "@/src/pattern/data/videoFiles";
 import { useTranslation } from "react-i18next";
 import {
   IModifier,
+  IModifierGroup,
   IVideoReference,
   ModifierPosition,
   NewModifier,
@@ -29,6 +30,10 @@ type EditModifierFormProps = {
   onAccepted: (modifier: NewModifier | IModifier) => void;
   onCancel: () => void;
   existing?: IModifier | null;
+  /** The list's groups, offered to a universal modifier as _Group (optional)_. */
+  groups?: IModifierGroup[];
+  /** A new modifier's group (_+ Variant_ on a group card). */
+  initialGroupId?: string;
 };
 
 const POSITIONS: ModifierPosition[] = ["prefix", "amends", "postfix"];
@@ -37,16 +42,24 @@ const EditModifierForm: React.FC<EditModifierFormProps> = ({
   onAccepted,
   onCancel,
   existing,
+  groups = [],
+  initialGroupId,
 }) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
 
-  const createDefault = (): NewModifier => ({
-    name: "",
-    position: "amends",
-    universal: false,
-    videoRefs: [],
-  });
+  const createDefault = (): NewModifier => {
+    const group = groups.find((g) => g.id === initialGroupId);
+    return group
+      ? {
+          name: "",
+          position: group.position,
+          universal: true,
+          groupId: group.id,
+          videoRefs: [],
+        }
+      : { name: "", position: "amends", universal: false, videoRefs: [] };
+  };
 
   const [modifier, setModifier] = useState<NewModifier | IModifier>(
     existing ?? createDefault(),
@@ -91,6 +104,21 @@ const EditModifierForm: React.FC<EditModifierFormProps> = ({
       videoRefs: prev.videoRefs?.filter((_, i) => i !== index) || [],
     }));
   };
+
+  // A grouped modifier takes its group's position, and only a universal one can be grouped.
+  const group = modifier.universal
+    ? groups.find((g) => g.id === modifier.groupId)
+    : undefined;
+  const setGroup = (next?: IModifierGroup) =>
+    setModifier(({ groupId: _g, ...rest }) =>
+      next ? { ...rest, groupId: next.id, position: next.position } : rest,
+    );
+  const setUniversal = (universal: boolean) =>
+    setModifier(({ groupId, ...rest }) => ({
+      ...rest,
+      universal,
+      ...(universal && groupId && { groupId }),
+    }));
 
   const handleFinish = () => {
     if (!modifier.name.trim()) return;
@@ -144,21 +172,47 @@ const EditModifierForm: React.FC<EditModifierFormProps> = ({
                     `modifierPosition${pos.charAt(0).toUpperCase()}${pos.slice(1)}`,
                   )}
                   selected={modifier.position === pos}
-                  onPress={() => setModifier({ ...modifier, position: pos })}
+                  disabled={!!group && group.position !== pos}
+                  onPress={() =>
+                    !group && setModifier({ ...modifier, position: pos })
+                  }
                 />
               ))}
             </View>
+            {group && (
+              <Text style={styles.hint}>{t("modifierGroupLocksPosition")}</Text>
+            )}
           </View>
 
           {/* Universal toggle */}
           <SwitchRow
             title={t("universalModifier")}
             value={modifier.universal}
-            onValueChange={(val) =>
-              setModifier({ ...modifier, universal: val })
-            }
+            onValueChange={setUniversal}
             style={styles.switchRow}
           />
+
+          {/* Group — only for universal modifiers, when the list has groups */}
+          {modifier.universal && groups.length > 0 && (
+            <View style={styles.prereqContainer}>
+              <Text style={styles.label}>{t("modifierGroupField")}</Text>
+              <View style={styles.row}>
+                <Chip
+                  label={t("modifierGroupNone")}
+                  selected={!group}
+                  onPress={() => setGroup(undefined)}
+                />
+                {groups.map((g) => (
+                  <Chip
+                    key={g.id}
+                    label={g.name}
+                    selected={group?.id === g.id}
+                    onPress={() => setGroup(g)}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
 
           {/* Videos — only for universal modifiers */}
           {modifier.universal && (
@@ -225,6 +279,11 @@ const styles = StyleSheet.create((theme) => {
       ...getCommonRow(),
       gap: theme.space.sm,
       flexWrap: "wrap",
+    },
+    hint: {
+      ...theme.typography.caption,
+      color: theme.colors.textMuted,
+      marginTop: theme.space.xs,
     },
     switchRow: {
       marginVertical: theme.space.sm,

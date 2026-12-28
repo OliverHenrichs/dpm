@@ -714,6 +714,7 @@ describe("PatternListManager", () => {
 
       openModifiers();
       fireEvent.press(screen.getByLabelText("Add Modifier"));
+      fireEvent.press(screen.getByText("New modifier"));
       fireEvent.changeText(
         screen.getByPlaceholderText("Modifier Name"),
         "with a spin",
@@ -732,6 +733,7 @@ describe("PatternListManager", () => {
 
       openModifiers();
       fireEvent.press(screen.getByLabelText("Add Modifier"));
+      fireEvent.press(screen.getByText("New modifier"));
       fireEvent.press(screen.getByText("Save"));
 
       expect((await storedList(list.id)).modifiers).toEqual([]);
@@ -819,6 +821,7 @@ describe("PatternListManager", () => {
 
       fireEvent.press(screen.getByText(/Modifiers/));
       fireEvent.press(screen.getByLabelText("Add Modifier"));
+      fireEvent.press(screen.getByText("New modifier"));
       fireEvent.press(screen.getByText("Cancel"));
 
       expect(screen.queryByPlaceholderText("Modifier Name")).toBeNull();
@@ -829,6 +832,7 @@ describe("PatternListManager", () => {
 
       fireEvent.press(screen.getByText(/Modifiers/));
       fireEvent.press(screen.getByLabelText("Add Modifier"));
+      fireEvent.press(screen.getByText("New modifier"));
       pressSystemBack();
 
       expect(screen.queryByPlaceholderText("Modifier Name")).toBeNull();

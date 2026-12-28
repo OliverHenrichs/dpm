@@ -1,5 +1,6 @@
 import {
   applyRefReplacements,
+  MAX_VIDEOS,
   applyReplacements,
   applySequenceReplacements,
 } from "@/src/anonymize/jobs/replaceVideo";
@@ -42,6 +43,7 @@ import {
 import { cleanNote, MAX_NOTES } from "@/src/pattern/notes/notes";
 import {
   cleanGroup,
+  cleanGroupNote,
   fitGroupsOf,
   MAX_MODIFIER_GROUPS,
 } from "@/src/pattern/list/modifierGroups";
@@ -94,6 +96,24 @@ export interface PatternCrud {
    * and a step's pick of one becomes its variant when it has none (`fitGroupsOf`).
    */
   deleteModifierGroup: (groupId: string) => Promise<boolean>;
+  /**
+   * Adds the note to the group, or replaces the one with its id (keeping when it was added), as
+   * `cleanGroupNote` makes it. False for a read-only list, an unknown group, a note with neither
+   * text nor a video, or a new one past `MAX_NOTES`.
+   */
+  saveGroupNote: (groupId: string, note: IFigureNote) => Promise<boolean>;
+  /** Removes the note from the group; the key goes with the last one. */
+  deleteGroupNote: (groupId: string, noteId: string) => Promise<boolean>;
+  /**
+   * _Make it a modifier_ on a group's note: a new universal modifier in the group, named [name],
+   * with the note's videos and its text as description; the note goes. False for a read-only
+   * list, an unknown group or note, or a blank name.
+   */
+  groupNoteToModifier: (
+    groupId: string,
+    noteId: string,
+    name: string,
+  ) => Promise<boolean>;
   /**
    * Adds the sequence, or replaces the one with its id, as `cleanSequence` makes it. False for a
    * read-only list, a blank name, a free step without text, or a new one past `MAX_SEQUENCES`.
@@ -417,6 +437,103 @@ export function usePatternCrud(): PatternCrud {
     [activeList, isReadonly, modifierGroups, updateActiveList],
   );
 
+  // The group's notes replaced by [notes] (the key goes with the last one), or null when the
+  // group is unknown.
+  const withGroupNotes = useCallback(
+    (groupId: string, notes: (current: IFigureNote[]) => IFigureNote[]) => {
+      const group = modifierGroups.find((g) => g.id === groupId);
+      if (!group) return null;
+      const { notes: _n, ...rest } = group;
+      const next = notes(group.notes ?? []);
+      const updated: IModifierGroup = {
+        ...rest,
+        ...(next.length > 0 && { notes: next }),
+      };
+      return modifierGroups.map((g) => (g.id === groupId ? updated : g));
+    },
+    [modifierGroups],
+  );
+
+  const saveGroupNote = useCallback(
+    async (groupId: string, note: IFigureNote) => {
+      if (!activeList || isReadonly) return false;
+      const cleaned = cleanGroupNote(note);
+      const group = modifierGroups.find((g) => g.id === groupId);
+      if (!cleaned || !group) return false;
+      const notes = group.notes ?? [];
+      const existing = notes.find((n) => n.id === cleaned.id);
+      if (!existing && notes.length >= MAX_NOTES) return false;
+      const saved: IFigureNote = {
+        ...cleaned,
+        videoRefs: applyRefReplacements(cleaned.videoRefs),
+        createdAt: existing?.createdAt ?? cleaned.createdAt ?? Date.now(),
+      };
+      const groups = withGroupNotes(groupId, (current) =>
+        existing
+          ? current.map((n) => (n.id === saved.id ? saved : n))
+          : [...current, saved],
+      );
+      if (!groups) return false;
+      await updateActiveList({ ...activeList, modifierGroups: groups });
+      return true;
+    },
+    [activeList, isReadonly, modifierGroups, withGroupNotes, updateActiveList],
+  );
+
+  const deleteGroupNote = useCallback(
+    async (groupId: string, noteId: string) => {
+      if (!activeList || isReadonly) return false;
+      const group = modifierGroups.find((g) => g.id === groupId);
+      if (!group?.notes?.some((n) => n.id === noteId)) return false;
+      const groups = withGroupNotes(groupId, (current) =>
+        current.filter((n) => n.id !== noteId),
+      );
+      if (!groups) return false;
+      await updateActiveList({ ...activeList, modifierGroups: groups });
+      return true;
+    },
+    [activeList, isReadonly, modifierGroups, withGroupNotes, updateActiveList],
+  );
+
+  const groupNoteToModifier = useCallback(
+    async (groupId: string, noteId: string, name: string) => {
+      if (!activeList || isReadonly) return false;
+      const trimmed = name.trim();
+      const group = modifierGroups.find((g) => g.id === groupId);
+      const note = group?.notes?.find((n) => n.id === noteId);
+      if (!trimmed || !group || !note) return false;
+      const modifier: IModifier = {
+        id: generateUUID(),
+        name: trimmed,
+        position: group.position,
+        universal: true,
+        groupId,
+        videoRefs: applyRefReplacements(note.videoRefs).slice(0, MAX_VIDEOS),
+        ...(note.text && { description: note.text }),
+      };
+      const groups = withGroupNotes(groupId, (current) =>
+        current.filter((n) => n.id !== noteId),
+      );
+      if (!groups) return false;
+      await updateActiveList(
+        fitGroupsOf({
+          ...activeList,
+          modifiers: [...modifiers, modifier],
+          modifierGroups: groups,
+        }),
+      );
+      return true;
+    },
+    [
+      activeList,
+      isReadonly,
+      modifierGroups,
+      modifiers,
+      withGroupNotes,
+      updateActiveList,
+    ],
+  );
+
   const saveSequence = useCallback(
     async (sequence: ISequence) => {
       if (!activeList || isReadonly || !sequence.name.trim()) return false;
@@ -689,6 +806,9 @@ export function usePatternCrud(): PatternCrud {
     modifierGroups,
     saveModifierGroup,
     deleteModifierGroup,
+    saveGroupNote,
+    deleteGroupNote,
+    groupNoteToModifier,
     saveSequence,
     deleteSequence,
     saveNote,

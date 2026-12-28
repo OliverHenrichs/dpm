@@ -20,12 +20,14 @@ import { modifierPositionKey } from "@/src/pattern/list/modifierView";
 import {
   IFigureNote,
   IModifier,
+  IModifierGroup,
   INoteOption,
   IPattern,
   IVideoReference,
   ModifierPosition,
 } from "@/src/pattern/types/IPatternList";
 import { generateUUID, PatternType } from "@/src/pattern/types/PatternType";
+import { cleanGroupNote } from "@/src/pattern/list/modifierGroups";
 import { cleanNote, MAX_NOTE_TEXT, MAX_NOTE_VIDEOS } from "./notes";
 import { useNoteVideoTools } from "./useNoteVideoTools";
 import NoteLeadsInput from "./NoteLeadsInput";
@@ -33,9 +35,13 @@ import NoteLeadsInput from "./NoteLeadsInput";
 /** Entry, During, Exit, in dancing order. */
 export const POSITIONS: ModifierPosition[] = ["prefix", "amends", "postfix"];
 
+/** What the note is on: a figure, or a modifier group (no position and no leads there). */
+export type NoteSubject =
+  | { kind: "figure"; pattern: IPattern }
+  | { kind: "group"; group: IModifierGroup };
+
 interface NoteFormProps {
-  /** The figure the note is on. */
-  pattern: IPattern;
+  subject: NoteSubject;
   /** The list's figures, whose tags are offered and which the note can lead into. */
   patterns: IPattern[];
   patternTypes: PatternType[];
@@ -49,12 +55,11 @@ interface NoteFormProps {
 
 /**
  * The note form (#186): videos, one text field, where in the figure, where it leads, and tags.
- * No name. Save
- * needs a video or text and stays grey until there is one; a new note starts with the figure's
- * tags.
+ * No name. Save needs a video or text and stays grey until there is one; a new note starts with
+ * the figure's tags. A group's note has neither _Where in the figure_ nor _Leads into_.
  */
 const NoteForm: React.FC<NoteFormProps> = ({
-  pattern,
+  subject,
   patterns,
   patternTypes,
   modifiers,
@@ -64,18 +69,23 @@ const NoteForm: React.FC<NoteFormProps> = ({
 }) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
-  const [draft, setDraft] = useState<IFigureNote>(
-    () =>
+  const onFigure = subject.kind === "figure";
+  const name = onFigure ? subject.pattern.name : subject.group.name;
+  const clean = onFigure ? cleanNote : cleanGroupNote;
+  const [draft, setDraft] = useState<IFigureNote>(() => {
+    const tags = onFigure ? subject.pattern.tags : [];
+    return (
       note ?? {
         id: generateUUID(),
         videoRefs: [],
-        ...(pattern.tags.length > 0 && { tags: [...pattern.tags] }),
-      },
-  );
-  const { handlers, sheets } = useNoteVideoTools(draft, setDraft, pattern.name);
+        ...(tags.length > 0 && { tags: [...tags] }),
+      }
+    );
+  });
+  const { handlers, sheets } = useNoteVideoTools(draft, setDraft, name);
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const [addingVideo, setAddingVideo] = useState(false);
-  const canSave = !!cleanNote(draft);
+  const canSave = !!clean(draft);
   const full = draft.videoRefs.length >= MAX_NOTE_VIDEOS;
 
   // Keyed by the videos themselves, as in the figure form.
@@ -126,7 +136,7 @@ const NoteForm: React.FC<NoteFormProps> = ({
     }));
 
   const save = async () => {
-    const cleaned = cleanNote(draft);
+    const cleaned = clean(draft);
     if (cleaned) await onSave(cleaned);
   };
 
@@ -134,7 +144,7 @@ const NoteForm: React.FC<NoteFormProps> = ({
     <View style={styles.form}>
       <RevealScrollView keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>
-          {t(note ? "noteEditTitle" : "noteAddTitle", { name: pattern.name })}
+          {t(note ? "noteEditTitle" : "noteAddTitle", { name })}
         </Text>
         <PatternVideos
           videoRefs={draft.videoRefs}
@@ -161,25 +171,29 @@ const NoteForm: React.FC<NoteFormProps> = ({
           style={styles.textarea}
           placeholderTextColor={theme.colors.textMuted}
         />
-        <Text style={styles.label}>{t("notePosition")}</Text>
-        <View style={styles.chips}>
-          {POSITIONS.map((position) => (
-            <Chip
-              key={position}
-              label={t(modifierPositionKey(position))}
-              selected={draft.position === position}
-              onPress={() => setPosition(position)}
+        {onFigure && (
+          <>
+            <Text style={styles.label}>{t("notePosition")}</Text>
+            <View style={styles.chips}>
+              {POSITIONS.map((position) => (
+                <Chip
+                  key={position}
+                  label={t(modifierPositionKey(position))}
+                  selected={draft.position === position}
+                  onPress={() => setPosition(position)}
+                />
+              ))}
+            </View>
+            <NoteLeadsInput
+              options={draft.leadsInto ?? []}
+              carriesOn={!!draft.carriesOn}
+              onChange={setLeads}
+              patterns={patterns}
+              patternTypes={patternTypes}
+              modifiers={modifiers}
             />
-          ))}
-        </View>
-        <NoteLeadsInput
-          options={draft.leadsInto ?? []}
-          carriesOn={!!draft.carriesOn}
-          onChange={setLeads}
-          patterns={patterns}
-          patternTypes={patternTypes}
-          modifiers={modifiers}
-        />
+          </>
+        )}
         <Text style={styles.label}>{t("tags")}</Text>
         <PatternTags
           tags={draft.tags ?? []}
