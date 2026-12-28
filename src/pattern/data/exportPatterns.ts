@@ -5,7 +5,9 @@ import {
 import { withSequenceVideo } from "@/src/pattern/sequences/sequences";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { mapNoteVideos } from "@/src/pattern/notes/notes";
 import {
+  IFigureNote,
   IPattern,
   ISequence,
   IVideoReference,
@@ -130,14 +132,23 @@ async function createExportData(
           includeVideos ? modRef : { ...modRef, videoRefs: refs },
         );
       }
+      // Each note's videos, as the figure's; a note left with nothing is dropped.
+      const notes: IFigureNote[] = [];
+      for (const note of pattern.notes ?? []) {
+        const refs = await portable(
+          note.videoRefs,
+          `pattern:${pattern.id}+note:${note.id}`,
+        );
+        notes.push(includeVideos ? note : { ...note, videoRefs: refs });
+      }
+      const withParts = mapNoteVideos(
+        { ...pattern, modifierRefs, ...(pattern.notes && { notes }) },
+        (refs) => refs,
+      );
       exportedPatterns.push(
         includeVideos
-          ? transcripts({ ...pattern, modifierRefs })
-          : withoutTranscripts({
-              ...pattern,
-              videoRefs: videoRefs,
-              modifierRefs,
-            }),
+          ? transcripts(withParts)
+          : withoutTranscripts({ ...withParts, videoRefs }),
       );
     }
     // A sequence's video travels as a figure's does: embedded when local and videos are

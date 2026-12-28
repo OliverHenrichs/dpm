@@ -19,6 +19,8 @@ import * as ImagePicker from "expo-image-picker";
 import { persistPickedVideos } from "@/src/pattern/data/videoFiles";
 import PatternVideos from "./PatternVideos";
 import PatternTags from "./PatternTags";
+import AlsoCalledInput from "@/src/pattern/notes/AlsoCalledInput";
+import { cleanAlsoCalled } from "@/src/pattern/notes/notes";
 import PatternPrerequisites from "./PatternPrerequisites";
 import FormSection from "./FormSection";
 import AddVideoModal from "./AddVideoModal";
@@ -113,6 +115,11 @@ type EditPatternFormProps = {
   onAddType?: (name: string) => Promise<PatternType | null>;
   /** Stops the name at this length: a suggestion's bound (`MAX_SUGGESTED_NAME_LENGTH`). */
   nameMaxLength?: number;
+  /**
+   * Hides _Also called_: a subscriber's suggestion carries no other names (`suggestedPattern`),
+   * so its form does not offer them.
+   */
+  hideAlsoCalled?: boolean;
 };
 
 const EditPatternForm: React.FC<EditPatternFormProps> = ({
@@ -129,6 +136,7 @@ const EditPatternForm: React.FC<EditPatternFormProps> = ({
   header,
   onAddType,
   nameMaxLength,
+  hideAlsoCalled,
 }) => {
   const { t } = useTranslation();
 
@@ -258,7 +266,12 @@ const EditPatternForm: React.FC<EditPatternFormProps> = ({
     // "Cannot edit pattern without id", so the form could not be escaped
     // except by cancelling.
     // A variant's override the figure now matches follows the figure again.
-    const accepted = await onAccepted(prunedVariantOverrides(newPattern));
+    // Other names as stored: trimmed, each once, never the figure's own; none drops the key.
+    const { alsoCalled: typed, ...rest } = newPattern;
+    const alsoCalled = cleanAlsoCalled(typed, newPattern.name);
+    const accepted = await onAccepted(
+      prunedVariantOverrides({ ...rest, ...(alsoCalled && { alsoCalled }) }),
+    );
     if (accepted !== false) {
       setNewPattern(createDefaultPattern());
       setRhythmDraft("");
@@ -288,14 +301,8 @@ const EditPatternForm: React.FC<EditPatternFormProps> = ({
     }
   };
 
-  const handleAddUrlVideo = (url: string, startTime?: number) => {
-    const newRef: IVideoReference = {
-      type: "url",
-      value: url,
-      ...(startTime !== undefined && { startTime }),
-    };
+  const handleAddUrlVideo = (newRef: IVideoReference) =>
     applyVideoAdd([newRef]);
-  };
 
   const applyVideoAdd = (newRefs: IVideoReference[]) => {
     if (selectedModifierId === null) {
@@ -721,6 +728,16 @@ const EditPatternForm: React.FC<EditPatternFormProps> = ({
               {own.counts && ownMark("timing", "variantResetTiming")}
             </View>
           </View>
+
+          {!hideAlsoCalled && !variantRef && (
+            <AlsoCalledInput
+              names={newPattern.alsoCalled ?? []}
+              setNames={(alsoCalled) =>
+                setNewPattern({ ...newPattern, alsoCalled })
+              }
+              figureName={newPattern.name}
+            />
+          )}
 
           {/* Modifier pill strip (only shown when modifiers exist) */}
           {modifiers.length > 0 && (

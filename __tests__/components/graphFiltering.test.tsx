@@ -41,7 +41,7 @@ async function renderGraph(patterns: IPattern[] = PATTERNS) {
 
 const applyNameFilter = async (name: string) => {
   fireEvent.press(screen.getByLabelText("Filter Figures"));
-  const input = await screen.findByPlaceholderText("Search by name...");
+  const input = await screen.findByPlaceholderText("Search names and notes...");
   fireEvent.changeText(input, name);
   fireEvent.press(screen.getByText("Apply"));
 };
@@ -60,7 +60,7 @@ describe("filtering the graph", () => {
       fireEvent.press(screen.getByLabelText("Filter Figures"));
 
       expect(
-        await screen.findByPlaceholderText("Search by name..."),
+        await screen.findByPlaceholderText("Search names and notes..."),
       ).toBeOnTheScreen();
     });
 
@@ -109,7 +109,7 @@ describe("filtering the graph", () => {
       fireEvent.press(screen.getByLabelText("Filter Figures"));
       fireEvent.press(await screen.findByLabelText("Matches only"));
       fireEvent.changeText(
-        screen.getByPlaceholderText("Search by name..."),
+        screen.getByPlaceholderText("Search names and notes..."),
         "Basket",
       );
       fireEvent.press(screen.getByText("Apply"));

@@ -263,6 +263,72 @@ describe("EditPatternForm save", () => {
   });
 });
 
+describe("EditPatternForm also called", () => {
+  const renderWith = (
+    onAccepted: jest.Mock,
+    existing?: IPattern,
+    hideAlsoCalled?: boolean,
+  ) =>
+    renderWithProviders(
+      <EditPatternForm
+        patterns={existing ? [existing] : []}
+        patternTypes={[TYPE]}
+        modifiers={[]}
+        onAccepted={onAccepted}
+        onCancel={noop}
+        existing={existing}
+        hideAlsoCalled={hideAlsoCalled}
+      />,
+    );
+
+  it("adds other names, never the figure's own or one twice, and saves them", async () => {
+    const onAccepted = jest.fn().mockResolvedValue(true);
+    renderWith(onAccepted);
+    fireEvent.changeText(
+      screen.getByPlaceholderText("Figure Name"),
+      "Slingshot",
+    );
+    const field = screen.getByPlaceholderText("Add another name");
+    for (const name of ["Catapult", "catapult", "slingshot", "Sling"]) {
+      fireEvent.changeText(field, name);
+      fireEvent(field, "submitEditing");
+    }
+    expect(screen.getByLabelText("Catapult")).toBeTruthy();
+    expect(screen.getByLabelText("Sling")).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText("Sling"));
+    fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(onAccepted).toHaveBeenCalledWith(
+        expect.objectContaining({ alsoCalled: ["Catapult"] }),
+      ),
+    );
+  });
+
+  it("drops the key when every other name is removed, and keeps the notes", async () => {
+    const onAccepted = jest.fn().mockResolvedValue(true);
+    const notes = [{ id: "n", text: "Words", videoRefs: [] }];
+    const existing = createTestPattern(TYPE.id, {
+      id: 1,
+      name: "Slingshot",
+      alsoCalled: ["Catapult"],
+      notes,
+    });
+    renderWith(onAccepted, existing);
+    fireEvent.press(screen.getByLabelText("Catapult"));
+    fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(onAccepted).toHaveBeenCalled());
+    const saved = onAccepted.mock.calls[0][0];
+    expect(saved).not.toHaveProperty("alsoCalled");
+    expect(saved.notes).toEqual(notes);
+  });
+
+  it("is not offered where it is hidden (a subscriber's suggestion)", () => {
+    renderWith(jest.fn(), undefined, true);
+    expect(screen.queryByPlaceholderText("Add another name")).toBeNull();
+  });
+});
+
 describe("EditPatternForm level", () => {
   it("starts without a level, and clears one when tapped again", async () => {
     const onAccepted = jest.fn().mockResolvedValue(true);

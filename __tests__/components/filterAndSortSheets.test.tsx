@@ -76,7 +76,7 @@ describe("PatternFilterBottomSheet", () => {
       const { applied } = renderSheet();
 
       fireEvent.changeText(
-        screen.getByPlaceholderText("Search by name..."),
+        screen.getByPlaceholderText("Search names and notes..."),
         "whip",
       );
       apply();
@@ -171,7 +171,7 @@ describe("PatternFilterBottomSheet", () => {
       const { onApplyFilter } = renderSheet(current);
 
       fireEvent.changeText(
-        screen.getByPlaceholderText("Search by name..."),
+        screen.getByPlaceholderText("Search names and notes..."),
         "changed",
       );
       fireEvent.press(screen.getByLabelText("Close"));
@@ -184,14 +184,14 @@ describe("PatternFilterBottomSheet", () => {
       renderSheet(current);
 
       fireEvent.changeText(
-        screen.getByPlaceholderText("Search by name..."),
+        screen.getByPlaceholderText("Search names and notes..."),
         "changed",
       );
       fireEvent.press(screen.getByLabelText("Close"));
 
-      expect(screen.getByPlaceholderText("Search by name...").props.value).toBe(
-        "whip",
-      );
+      expect(
+        screen.getByPlaceholderText("Search names and notes...").props.value,
+      ).toBe("whip");
     });
   });
 });

@@ -155,7 +155,11 @@ describe("editing a figure from the Map", () => {
     fireEvent.press(screen.getByText("Save"));
 
     // Still the form; nothing written.
-    expect(await screen.findByDisplayValue("   ")).toBeOnTheScreen();
+    // The blank name stays as typed. Matched exactly: the default normaliser trims, and the
+    // empty Also called field would match "   " too.
+    expect(
+      await screen.findByDisplayValue("   ", { normalizer: (v) => v }),
+    ).toBeOnTheScreen();
     expect((await storedPatterns(list.id))[0].name).toBe("Sugar Push");
   });
 

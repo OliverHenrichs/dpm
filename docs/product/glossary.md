@@ -16,6 +16,9 @@ text, the website, release notes and example content.
 | modifier                | `IModifier`                | A change to how a figure is danced ("with inside turn"). Positions: Entry, During, Exit                  |
 | universal modifier      | `universal: true`          | A modifier that applies to every figure, with its own videos                                             |
 | variant                 | `IPatternModifierRef`      | A figure danced with one attached modifier, with its own videos and any values of its own                |
+| note                    | `IFigureNote`              | Something learned about a figure, saved without a name: a clip and/or a line. De _Notiz_                 |
+| also called             | `alsoCalled`               | Other names for a figure, as other teachers call it. De _Auch genannt_                                   |
+| detail (of a step)      | `ISequenceStep.note`       | A sequence step's own line of text. De _Detail_. Not "note", which is a figure's                         |
 | sequence                | `ISequence`                | A named run of a list's figures in dancing order (a routine, a Rallye). De _Folge_                       |
 | step, free step         | `ISequenceStep`            | One place in a sequence: a figure (as a variant or plain), or free text with optional counts             |
 | counts                  | `counts`                   | How many beats a figure takes                                                                            |

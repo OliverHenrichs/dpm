@@ -186,6 +186,7 @@ const SuggestPatternBody: React.FC<SuggestPatternModalProps> = ({
               title={title}
               saveLabel={t("suggestSend")}
               nameMaxLength={MAX_SUGGESTED_NAME_LENGTH}
+              hideAlsoCalled
               header={
                 <View style={styles.header}>
                   <Text style={styles.hint}>

@@ -8,17 +8,26 @@ import { RevealTextInput } from "@/src/common/components/reveal";
 interface NameFilterProps {
   value: string;
   onChange: (value: string) => void;
+  /** Replaces "Name", for a filter that reads more than names. */
+  label?: string;
+  /** Replaces "Search by name...". */
+  placeholder?: string;
 }
 
-const NameFilter: React.FC<NameFilterProps> = ({ value, onChange }) => {
+const NameFilter: React.FC<NameFilterProps> = ({
+  value,
+  onChange,
+  label,
+  placeholder,
+}) => {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
 
   return (
     <View style={styles.filterSection}>
-      <Text style={styles.label}>{t("name")}</Text>
+      <Text style={styles.label}>{label ?? t("name")}</Text>
       <RevealTextInput
-        placeholder={t("searchByName")}
+        placeholder={placeholder ?? t("searchByName")}
         value={value}
         onChangeText={onChange}
         style={styles.input}

@@ -86,7 +86,12 @@ describe("suggestedPattern", () => {
     description: "",
     tags: ["Course 1"],
     videoRefs: [
-      { type: "url", value: "https://youtu.be/a", startTime: 12 },
+      {
+        type: "url",
+        value: "https://youtu.be/a",
+        startTime: 12,
+        endTime: 30,
+      },
       {
         type: "local",
         value: "file:///video.mp4",
@@ -101,6 +106,16 @@ describe("suggestedPattern", () => {
     ],
     createdAt: 1_760_000_000_000,
   };
+
+  it("leaves out notes and also called names", () => {
+    const sent = suggestedPattern({
+      ...base,
+      alsoCalled: ["Tuck"],
+      notes: [{ id: "n", text: "Words", videoRefs: [] }],
+    });
+    expect(sent).not.toHaveProperty("notes");
+    expect(sent).not.toHaveProperty("alsoCalled");
+  });
 
   it("leaves out a rhythm longer than the rules take", () => {
     const counts = 100;
@@ -124,7 +139,14 @@ describe("suggestedPattern", () => {
       prerequisites: [1],
       description: "",
       tags: ["Course 1"],
-      videoRefs: [{ type: "url", value: "https://youtu.be/a", startTime: 12 }],
+      videoRefs: [
+        {
+          type: "url",
+          value: "https://youtu.be/a",
+          startTime: 12,
+          endTime: 30,
+        },
+      ],
       modifierRefs: [{ modifierId: "m1", videoRefs: [] }],
     });
   });

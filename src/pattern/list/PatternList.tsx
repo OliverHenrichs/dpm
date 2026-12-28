@@ -191,6 +191,7 @@ const PatternList: React.FC<PatternListProps> = (props) => {
           onDelete={props.onDelete}
           sequences={props.sequences}
           onOpenSequence={props.onOpenSequence}
+          textQuery={filter.name}
         />
       ),
     [
@@ -206,6 +207,7 @@ const PatternList: React.FC<PatternListProps> = (props) => {
       props.onOpenSequence,
       isReadonly,
       compactList,
+      filter.name,
     ],
   );
 

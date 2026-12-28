@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import { allTagsOf } from "@/src/pattern/notes/notes";
 import { FlatList, Text, View } from "react-native";
 import { Button, IconButton, ListRow } from "@/src/common/ui";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -167,7 +168,7 @@ const PatternListSelector: React.FC = () => {
       const patterns = await loadPatterns(list.id);
       setTypeUsage(countPatternsByType(patterns));
       setLevelUsage(countPatternsByLevel(patterns));
-      setFigureTags(patterns.map((pattern) => pattern.tags));
+      setFigureTags(patterns.map(allTagsOf));
       setEditingList(list);
     } catch (error) {
       console.error("Error loading patterns for edit:", error);

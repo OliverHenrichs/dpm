@@ -63,7 +63,8 @@ export type FigureChange =
     }
   | { kind: "video"; op: Op; modifierId?: string; video: IVideoReference }
   | {
-      kind: "videoStart";
+      /** A link's start time, or (`videoEnd`, #145) its end time; undefined plays it all. */
+      kind: "videoStart" | "videoEnd";
       modifierId?: string;
       url: string;
       from?: number;
@@ -72,6 +73,12 @@ export type FigureChange =
     };
 
 export type Op = "add" | "remove";
+
+/** A link's times a suggestion can change, each as its own line. */
+const VIDEO_TIMES = [
+  ["videoStart", "startTime"],
+  ["videoEnd", "endTime"],
+] as const;
 
 /** Counts and rhythm change together: a rhythm always matches its counts. */
 export interface CountsAndRhythm {
@@ -441,18 +448,20 @@ export function figureChanges(
             video,
           });
         }
-      } else if (is && was.startTime !== video.startTime) {
-        if (is.startTime === video.startTime) continue;
-        const changedSince = is.startTime !== was.startTime;
-        lines.push({
-          id: `videoStart:${at}${url}`,
-          kind: "videoStart",
-          ...(modifierId && { modifierId }),
-          url,
-          ...(was.startTime !== undefined && { from: was.startTime }),
-          ...(video.startTime !== undefined && { to: video.startTime }),
-          ...(changedSince && { changedSince, now: is.startTime ?? null }),
-        });
+      } else if (is) {
+        for (const [kind, key] of VIDEO_TIMES) {
+          if (was[key] === video[key] || is[key] === video[key]) continue;
+          const changedSince = is[key] !== was[key];
+          lines.push({
+            id: `${kind}:${at}${url}`,
+            kind,
+            ...(modifierId && { modifierId }),
+            url,
+            ...(was[key] !== undefined && { from: was[key] }),
+            ...(video[key] !== undefined && { to: video[key] }),
+            ...(changedSince && { changedSince, now: is[key] ?? null }),
+          });
+        }
       }
     }
     for (const [url, video] of b) {
@@ -586,16 +595,27 @@ export function applyFigureChanges(
         );
         break;
       case "videoStart":
+      case "videoEnd": {
+        const key = line.kind === "videoStart" ? "startTime" : "endTime";
         withVideos(line.modifierId, (refs) =>
           refs.map((r) => {
             if (r.type !== "url" || r.value !== line.url) return r;
-            const { startTime: _start, ...rest } = r;
-            return line.to !== undefined
-              ? { ...rest, startTime: line.to }
-              : rest;
+            const { [key]: _old, ...rest } = r;
+            const next: IVideoReference =
+              line.to !== undefined ? { ...rest, [key]: line.to } : rest;
+            // An end the new start passes would stop the video before it plays.
+            if (
+              next.endTime !== undefined &&
+              next.endTime <= (next.startTime ?? 0)
+            ) {
+              const { endTime: _end, ...whole } = next;
+              return whole;
+            }
+            return next;
           }),
         );
         break;
+      }
     }
   }
   // An override the figure now matches (its own value changed too) follows the figure again.
