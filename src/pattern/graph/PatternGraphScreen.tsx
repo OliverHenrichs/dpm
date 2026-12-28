@@ -34,6 +34,7 @@ import { sequenceOverlay } from "@/src/pattern/graph/model/sequenceOverlay";
 import SequenceModal, {
   OpenSequence,
 } from "@/src/pattern/sequences/SequenceModal";
+import type { OpenNoteRequest } from "@/src/pattern/notes/FigureNotes";
 
 const PatternGraphScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -48,6 +49,8 @@ const PatternGraphScreen: React.FC = () => {
   // By id, so the details show the figure as it is now: after an edit from here, the change
   // is in place when the details come back.
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  // A note to open on the figure shown, after a _Ways in_ line was tapped.
+  const [openNote, setOpenNote] = useState<OpenNoteRequest>();
   const selectedPattern =
     selectedId === null
       ? undefined
@@ -87,6 +90,7 @@ const PatternGraphScreen: React.FC = () => {
 
   const handleCloseModal = () => {
     setSelectedId(null);
+    setOpenNote(undefined);
   };
 
   // Get pattern types / modifiers from active list or empty array
@@ -291,6 +295,11 @@ const PatternGraphScreen: React.FC = () => {
           }
           sequences={sequences}
           onOpenSequence={(id) => setOpenSequence({ id, editing: false })}
+          onOpenPattern={(id, noteId) => {
+            setSelectedId(id);
+            setOpenNote(noteId ? { noteId, at: Date.now() } : undefined);
+          }}
+          openNote={openNote}
         />
 
         <SequenceModal

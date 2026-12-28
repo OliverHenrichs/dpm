@@ -107,7 +107,9 @@ interface INoteTarget {
    (`src/pattern/notes/leads.ts`); a figure's variant taken off it also turns a target into the
    plain figure.
 2. Leads into in the note form (picker sheet, options, Carries on), on the note's row and in the
-   open note; Ways in on the target.
+   open note; Ways in on the target. **Built**: the convert warning is a question before the
+   sheet opens; tapping a figure or a _Ways in_ line opens it in place (List tab: selected and
+   scrolled to; Map: the details switch); the delete question counts the notes leading in.
 3. Often next from notes, search over option lines, the website's notes section, and the specs
    (`figure-notes.md`, `sequences.md`, glossary). The last PR deletes this plan.
 

@@ -24,7 +24,8 @@ import {
 import VideoCarousel from "@/src/common/components/VideoCarousel";
 import ModifierPillStrip from "@/src/pattern/list/ModifierPillStrip";
 import TranscriptSheet from "@/src/transcribe/components/TranscriptSheet";
-import FigureNotes from "@/src/pattern/notes/FigureNotes";
+import FigureNotes, { OpenNoteRequest } from "@/src/pattern/notes/FigureNotes";
+import WaysIn from "@/src/pattern/notes/WaysIn";
 import { effectiveVariant } from "@/src/pattern/types/VariantOverrides";
 
 type PatternDetailsProps = {
@@ -44,6 +45,13 @@ type PatternDetailsProps = {
   sequences?: ISequence[];
   /** Opens one of them; without it they are named but not links. */
   onOpenSequence?: (id: string) => void;
+  /**
+   * Opens another figure's details (one a note leads into), and there one of its notes (a
+   * _Ways in_ line); without it those are named but not links.
+   */
+  onOpenPattern?: (patternId: number, noteId?: string) => void;
+  /** A note of this figure to open, from `onOpenPattern`'s `noteId`. */
+  openNote?: OpenNoteRequest;
 };
 
 const PatternDetails: React.FC<PatternDetailsProps> = ({
@@ -54,6 +62,8 @@ const PatternDetails: React.FC<PatternDetailsProps> = ({
   showTopSeparator = true,
   sequences,
   onOpenSequence,
+  onOpenPattern,
+  openNote,
 }) => {
   const { t } = useTranslation();
   const levels = useActiveListLevels();
@@ -168,7 +178,17 @@ const PatternDetails: React.FC<PatternDetailsProps> = ({
         }
         onClose={() => setTranscriptOf(null)}
       />
-      <FigureNotes pattern={selectedPattern} />
+      <WaysIn
+        pattern={selectedPattern}
+        patterns={patterns}
+        modifiers={modifiers}
+        onOpenNote={onOpenPattern}
+      />
+      <FigureNotes
+        pattern={selectedPattern}
+        onOpenPattern={onOpenPattern}
+        openNote={openNote}
+      />
       <View style={styles.patternDetailsRow}>
         <View style={styles.patternDetailsCol}>
           <Text style={styles.label}>{t("counts")}:</Text>

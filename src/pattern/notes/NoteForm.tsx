@@ -19,13 +19,16 @@ import AddVideoModal from "@/src/pattern/list/AddVideoModal";
 import { modifierPositionKey } from "@/src/pattern/list/modifierView";
 import {
   IFigureNote,
+  IModifier,
+  INoteOption,
   IPattern,
   IVideoReference,
   ModifierPosition,
 } from "@/src/pattern/types/IPatternList";
-import { generateUUID } from "@/src/pattern/types/PatternType";
+import { generateUUID, PatternType } from "@/src/pattern/types/PatternType";
 import { cleanNote, MAX_NOTE_TEXT, MAX_NOTE_VIDEOS } from "./notes";
 import { useNoteVideoTools } from "./useNoteVideoTools";
+import NoteLeadsInput from "./NoteLeadsInput";
 
 /** Entry, During, Exit, in dancing order. */
 export const POSITIONS: ModifierPosition[] = ["prefix", "amends", "postfix"];
@@ -33,8 +36,10 @@ export const POSITIONS: ModifierPosition[] = ["prefix", "amends", "postfix"];
 interface NoteFormProps {
   /** The figure the note is on. */
   pattern: IPattern;
-  /** The list's figures, whose tags are offered. */
+  /** The list's figures, whose tags are offered and which the note can lead into. */
   patterns: IPattern[];
+  patternTypes: PatternType[];
+  modifiers: IModifier[];
   /** The note being edited; absent for a new one. */
   note?: IFigureNote;
   /** Resolves to whether the note was saved; a refusal keeps the form as it is. */
@@ -43,13 +48,16 @@ interface NoteFormProps {
 }
 
 /**
- * The note form (#186): videos, one text field, where in the figure, and tags. No name. Save
+ * The note form (#186): videos, one text field, where in the figure, where it leads, and tags.
+ * No name. Save
  * needs a video or text and stays grey until there is one; a new note starts with the figure's
  * tags.
  */
 const NoteForm: React.FC<NoteFormProps> = ({
   pattern,
   patterns,
+  patternTypes,
+  modifiers,
   note,
   onSave,
   onCancel,
@@ -110,6 +118,13 @@ const NoteForm: React.FC<NoteFormProps> = ({
       current === position ? rest : { ...rest, position },
     );
 
+  const setLeads = (leadsInto: INoteOption[], carriesOn: boolean) =>
+    setDraft(({ leadsInto: _l, carriesOn: _c, ...rest }) => ({
+      ...rest,
+      ...(leadsInto.length > 0 && { leadsInto }),
+      ...(carriesOn && { carriesOn: true as const }),
+    }));
+
   const save = async () => {
     const cleaned = cleanNote(draft);
     if (cleaned) await onSave(cleaned);
@@ -157,6 +172,14 @@ const NoteForm: React.FC<NoteFormProps> = ({
             />
           ))}
         </View>
+        <NoteLeadsInput
+          options={draft.leadsInto ?? []}
+          carriesOn={!!draft.carriesOn}
+          onChange={setLeads}
+          patterns={patterns}
+          patternTypes={patternTypes}
+          modifiers={modifiers}
+        />
         <Text style={styles.label}>{t("tags")}</Text>
         <PatternTags
           tags={draft.tags ?? []}

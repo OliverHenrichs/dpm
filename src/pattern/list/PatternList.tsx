@@ -32,6 +32,7 @@ import { useActiveListLevels } from "@/src/pattern/data/components/ActivePattern
 import { levelName } from "@/src/pattern/types/PatternLevel";
 import PatternSectionHeader from "./PatternSectionHeader";
 import { useThemeContext } from "@/src/common/components/ThemeContext";
+import type { OpenNoteRequest } from "@/src/pattern/notes/FigureNotes";
 
 /** Where "a pattern from a video" takes its video from. */
 export type VideoSource = "library" | "camera";
@@ -66,6 +67,10 @@ type PatternListProps = {
   sequences?: ISequence[];
   /** Opens a sequence from a figure's "In: …". */
   onOpenSequence?: (id: string) => void;
+  /** Opens another figure, and maybe one of its notes, from a figure's notes or _Ways in_. */
+  onOpenPattern?: (patternId: number, noteId?: string) => void;
+  /** A note of the selected figure to open. */
+  openNote?: OpenNoteRequest;
 };
 
 const PatternList: React.FC<PatternListProps> = (props) => {
@@ -191,6 +196,12 @@ const PatternList: React.FC<PatternListProps> = (props) => {
           onDelete={props.onDelete}
           sequences={props.sequences}
           onOpenSequence={props.onOpenSequence}
+          onOpenPattern={props.onOpenPattern}
+          openNote={
+            props.selectedPattern?.id === item.pattern.id
+              ? props.openNote
+              : undefined
+          }
           textQuery={filter.name}
         />
       ),
@@ -205,6 +216,8 @@ const PatternList: React.FC<PatternListProps> = (props) => {
       props.onDelete,
       props.sequences,
       props.onOpenSequence,
+      props.onOpenPattern,
+      props.openNote,
       isReadonly,
       compactList,
       filter.name,

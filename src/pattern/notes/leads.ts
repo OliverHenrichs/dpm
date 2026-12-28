@@ -143,3 +143,69 @@ export function notesLeadingInto(
     0,
   );
 }
+
+/** A note that leads into a figure, for that figure's _Ways in_. */
+export interface WayIn {
+  /** The figure the note is on. */
+  from: IPattern;
+  note: IFigureNote;
+  /** The note's target on the figure: its first, so a variant shows when that is the one. */
+  target: INoteTarget;
+}
+
+/**
+ * Every note that leads into [patternId], in list order (the figure's own notes too, for a
+ * Slingshot into a Slingshot). One entry per note, however many of its options end there.
+ */
+export function waysInto(patterns: IPattern[], patternId: number): WayIn[] {
+  const ways: WayIn[] = [];
+  for (const from of patterns) {
+    for (const note of from.notes ?? []) {
+      const target = note.leadsInto
+        ?.flatMap((o) => o.targets)
+        .find((t) => t.patternId === patternId);
+      if (target) ways.push({ from, note, target });
+    }
+  }
+  return ways;
+}
+
+/**
+ * A target as the user reads it: the figure's name, and its variant's in brackets ("Ride A
+ * (with Hesitation)"). Undefined when the figure isn't in the list.
+ */
+export function targetLabel(
+  target: INoteTarget,
+  patterns: Pick<IPattern, "id" | "name">[],
+  modifiers: Pick<IModifier, "id" | "name">[],
+): string | undefined {
+  const pattern = patterns.find((p) => p.id === target.patternId);
+  if (!pattern) return undefined;
+  const variant =
+    target.modifierId !== undefined
+      ? modifiers.find((m) => m.id === target.modifierId)
+      : undefined;
+  return variant ? `${pattern.name} (${variant.name})` : pattern.name;
+}
+
+/** One option as a line: its figures, comma separated. */
+export function optionLabel(
+  option: INoteOption,
+  patterns: Pick<IPattern, "id" | "name">[],
+  modifiers: Pick<IModifier, "id" | "name">[],
+): string {
+  return option.targets
+    .map((t) => targetLabel(t, patterns, modifiers))
+    .filter((label): label is string => !!label)
+    .join(", ");
+}
+
+/** Whether the note says where it leads: an option, or _Carries on_. */
+export const hasLeads = (note: Pick<IFigureNote, "leadsInto" | "carriesOn">) =>
+  !!note.leadsInto?.length || !!note.carriesOn;
+
+/** The note without where it leads, for _Make it a modifier_ and _Make it a figure_. */
+export function withoutLeads(note: IFigureNote): IFigureNote {
+  const { leadsInto: _l, carriesOn: _c, ...rest } = note;
+  return rest;
+}
