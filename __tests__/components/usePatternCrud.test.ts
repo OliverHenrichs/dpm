@@ -1125,4 +1125,84 @@ describe("usePatternCrud", () => {
       expect(stored[1]).toMatchObject({ id: 2, prerequisites: [1] });
     });
   });
+
+  describe("where notes lead", () => {
+    const leading = (
+      targets: { patternId: number; modifierId?: string }[],
+    ) => ({
+      id: "n",
+      text: "Leader lets the left hand go.",
+      videoRefs: [],
+      leadsInto: [{ id: "o", targets }],
+    });
+
+    it("saves only figures the list has, and variants they can be danced as", async () => {
+      const { result, list } = await mountCrud([pattern(1), pattern(2)]);
+      await act(async () => {
+        await result.current.saveNote(
+          1,
+          leading([
+            { patternId: 2, modifierId: "not-attached" },
+            { patternId: 9 },
+          ]),
+        );
+      });
+      const [stored] = await storedPatterns(list.id);
+      expect(stored.notes![0].leadsInto).toEqual([
+        { id: "o", targets: [{ patternId: 2 }] },
+      ]);
+    });
+
+    it("drops a deleted figure from the options, and an option left empty", async () => {
+      const { result, list } = await mountCrud([
+        pattern(1, { notes: [leading([{ patternId: 2 }])] }),
+        pattern(2),
+      ]);
+      await act(async () => {
+        await result.current.deletePattern(2);
+      });
+      const [stored] = await storedPatterns(list.id);
+      expect(stored.notes![0]).not.toHaveProperty("leadsInto");
+    });
+
+    it("leads into the plain figure once its variant is deleted or taken off", async () => {
+      const ride = modifier("with a Ride");
+      const withRide = {
+        modifierRefs: [{ modifierId: ride.id, videoRefs: [] }],
+      };
+      const { result, list } = await mountCrud(
+        [
+          pattern(1, {
+            notes: [leading([{ patternId: 2, modifierId: ride.id }])],
+          }),
+          pattern(2, withRide),
+          pattern(3, {
+            ...withRide,
+            notes: [leading([{ patternId: 3, modifierId: ride.id }])],
+          }),
+        ],
+        { modifiers: [ride] },
+      );
+
+      const [, two] = await storedPatterns(list.id);
+      await act(async () => {
+        await result.current.editPattern({ ...two, modifierRefs: [] });
+      });
+      let stored = await storedPatterns(list.id);
+      expect(stored[0].notes![0].leadsInto![0].targets).toEqual([
+        { patternId: 2 },
+      ]);
+      expect(stored[2].notes![0].leadsInto![0].targets).toEqual([
+        { patternId: 3, modifierId: ride.id },
+      ]);
+
+      await act(async () => {
+        await result.current.deleteModifier(ride.id);
+      });
+      stored = await storedPatterns(list.id);
+      expect(stored[2].notes![0].leadsInto![0].targets).toEqual([
+        { patternId: 3 },
+      ]);
+    });
+  });
 });

@@ -3,6 +3,7 @@ import {
   IPattern,
   IVideoReference,
 } from "@/src/pattern/types/IPatternList";
+import { cleanOptions } from "./leads";
 
 /** At most this many notes on one figure. */
 export const MAX_NOTES = 50;
@@ -120,7 +121,8 @@ export function textMatch(
 }
 
 /**
- * A note as it is saved: text trimmed and cut to `MAX_NOTE_TEXT`, at most `MAX_NOTE_VIDEOS`
+ * A note as it is saved: text trimmed and cut to `MAX_NOTE_TEXT`, its options as `cleanOptions`
+ * makes them (which figures they may name is the caller's: `targetCheckFor`), at most `MAX_NOTE_VIDEOS`
  * videos, tags trimmed and each once (ignoring case), and every empty key left out. Undefined
  * when it has neither text nor a video, so it cannot be saved.
  */
@@ -143,6 +145,9 @@ export function cleanNote(note: IFigureNote): IFigureNote | undefined {
     ...(tags.length > 0 && { tags }),
     ...(note.createdAt && { createdAt: note.createdAt }),
   };
+  const leadsInto = cleanOptions(note.leadsInto);
+  if (leadsInto) cleaned.leadsInto = leadsInto;
+  if (note.carriesOn) cleaned.carriesOn = true;
   return isKeepableNote(cleaned) ? cleaned : undefined;
 }
 

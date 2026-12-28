@@ -1034,7 +1034,7 @@ describe("export → import round trip", () => {
         listWith(figures(), { sequences: [marked(localRef(VIDEO_A))] }),
       ]);
 
-      expect(exported.version).toBe("3.15.0");
+      expect(exported.version).toBe("3.16.0");
       expect(Object.keys(exported.videos)).toEqual([VIDEO_A]);
       const [sequence] = importResult.patternLists![0].sequences!;
       expect(sequence.video!.type).toBe("local");
@@ -1153,7 +1153,7 @@ describe("export → import round trip", () => {
         ]),
       ]);
 
-      expect(exported.version).toBe("3.15.0");
+      expect(exported.version).toBe("3.16.0");
       expect(Object.keys(exported.videos)).toEqual([VIDEO_A]);
       const [figure] = importResult.patternLists![0].patterns;
       expect(figure.alsoCalled).toEqual(["Catapult"]);
