@@ -7,7 +7,8 @@ import {
   notesLeadingInto,
   targetCheckFor,
 } from "@/src/pattern/notes/leads";
-import { cleanNote } from "@/src/pattern/notes/notes";
+import { cleanNote, textMatch } from "@/src/pattern/notes/notes";
+import { noteStepHints } from "@/src/pattern/sequences/sequences";
 import { normalizeList } from "@/src/pattern/data/validation/normalizeList";
 import { validateSharedList } from "@/src/pattern/data/validation/validateSharedList";
 import { ImportMessage } from "@/src/pattern/data/validation/importMessages";
@@ -270,5 +271,60 @@ describe("import and shared lists (3.16)", () => {
     );
     const shared = validateSharedList(rest, patterns, "CODE")!;
     expect(shared.patterns[0].notes![0].leadsInto).toBeUndefined();
+  });
+});
+
+describe("noteStepHints", () => {
+  const from = createTestPattern("push", {
+    id: 1,
+    name: "Slingshot",
+    notes: [
+      {
+        id: "n",
+        videoRefs: [],
+        text: "x",
+        leadsInto: [
+          { id: "a", targets: [{ patternId: 3 }, { patternId: 1 }] },
+          { id: "b", targets: [{ patternId: 2, modifierId: "m" }] },
+        ],
+      },
+    ],
+  });
+  const two = createTestPattern("push", { id: 2, name: "B" });
+  const three = createTestPattern("push", { id: 3, name: "C" });
+  const all = [from, two, three];
+
+  it("offers the notes' targets in order, without the figure itself", () => {
+    expect(noteStepHints(1, all).map((p) => p.id)).toEqual([3, 2]);
+  });
+
+  it("leaves out figures other sequences offer, and stays within five", () => {
+    expect(noteStepHints(1, all, [three]).map((p) => p.id)).toEqual([2]);
+    const five = [1, 2, 3, 4, 5].map((id) => createTestPattern("push", { id }));
+    expect(noteStepHints(1, all, five)).toEqual([]);
+    expect(noteStepHints(undefined, all)).toEqual([]);
+  });
+});
+
+describe("textMatch over options' lines", () => {
+  it("finds a figure by an option's line", () => {
+    const pattern = createTestPattern("push", {
+      name: "Slingshot",
+      notes: [
+        {
+          id: "n",
+          videoRefs: [],
+          text: "Rotate on the spot",
+          leadsInto: [
+            { id: "o", targets: [{ patternId: 2 }], text: "leader takes over" },
+          ],
+        },
+      ],
+    });
+    expect(textMatch(pattern, "takes over")).toEqual({
+      kind: "note",
+      noteId: "n",
+      excerpt: "leader takes over",
+    });
   });
 });

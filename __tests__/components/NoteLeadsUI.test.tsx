@@ -2,6 +2,7 @@ import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import FigureNotes from "@/src/pattern/notes/FigureNotes";
 import WaysIn from "@/src/pattern/notes/WaysIn";
+import StepPicker from "@/src/pattern/sequences/StepPicker";
 import { usePatternCrud } from "@/src/pattern/list/hooks/usePatternCrud";
 import { IFigureNote, IPattern } from "@/src/pattern/types/IPatternList";
 import {
@@ -13,6 +14,7 @@ import {
   render,
   renderWithProviders,
   screen,
+  within,
 } from "@/utils/renderWithProviders";
 
 jest.mock("@/src/firebase/FirebaseListService", () => ({
@@ -162,5 +164,31 @@ describe("Ways in", () => {
   it("shows nothing on a figure no note leads into", () => {
     render(<WaysIn pattern={from} patterns={[from, target]} modifiers={[]} />);
     expect(screen.queryByTestId("ways-in")).toBeNull();
+  });
+});
+
+describe("Often next from notes", () => {
+  it("offers a note's figures after the sequences' ones, marked as from a note", () => {
+    const a = createTestPattern("push", { id: 2, name: "One-Foot Spin" });
+    const b = createTestPattern("push", { id: 3, name: "Sugar Push" });
+    render(
+      <StepPicker
+        visible
+        patterns={[a, b]}
+        patternTypes={[]}
+        hints={[b]}
+        noteHints={[a]}
+        onPickFigure={jest.fn()}
+        onPickFree={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    );
+    const hints = within(screen.getByTestId("step-picker-hints"));
+    expect(
+      hints
+        .getAllByText(/One-Foot Spin|Sugar Push/)
+        .map((n) => n.props.children),
+    ).toEqual(["Sugar Push", "One-Foot Spin"]);
+    expect(hints.getByText("from a note")).toBeTruthy();
   });
 });

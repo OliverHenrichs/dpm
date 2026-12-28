@@ -19,6 +19,8 @@ interface StepPickerProps {
    * offered first under _Often next_ while nothing is searched.
    */
   hints?: IPattern[];
+  /** Figures the last step's notes lead into, after `hints`, marked as from a note. */
+  noteHints?: IPattern[];
   onPickFigure: (pattern: IPattern) => void;
   onPickFree: () => void;
   onClose: () => void;
@@ -28,13 +30,15 @@ interface StepPickerProps {
  * _Add step_: a free step first, then the list's figures grouped by type in its colour,
  * narrowed fuzzily by name as in the prerequisites picker. Picking one adds it at the end.
  * While nothing is searched, the figures that followed the last step in the list's other
- * sequences come first, under _Often next_; they stay in their type's group too.
+ * sequences come first, under _Often next_, then those its notes lead into ("from a note"); they
+ * stay in their type's group too.
  */
 const StepPicker: React.FC<StepPickerProps> = ({
   visible,
   patterns,
   patternTypes,
   hints = [],
+  noteHints = [],
   onPickFigure,
   onPickFree,
   onClose,
@@ -44,7 +48,13 @@ const StepPicker: React.FC<StepPickerProps> = ({
   const [query, setQuery] = useState("");
   const searchRef = useRef<View>(null);
   const groups = stepPickerGroups(patterns, patternTypes, query);
-  const shownHints = query.trim() ? [] : hints;
+  const searching = !!query.trim();
+  const shownHints = searching
+    ? []
+    : [
+        ...hints.map((pattern) => ({ pattern, fromNote: false })),
+        ...noteHints.map((pattern) => ({ pattern, fromNote: true })),
+      ];
   const typeOf = (pattern: IPattern) =>
     patternTypes.find((type) => type.id === pattern.typeId);
 
@@ -94,10 +104,11 @@ const StepPicker: React.FC<StepPickerProps> = ({
                 {t("sequenceOftenNext")}
               </AppText>
             </View>
-            {shownHints.map((pattern) => (
+            {shownHints.map(({ pattern, fromNote }) => (
               <ListRow
                 key={pattern.id}
                 title={pattern.name}
+                subtitle={fromNote ? t("sequenceFromNote") : undefined}
                 leading={
                   <View
                     style={styles.dot(

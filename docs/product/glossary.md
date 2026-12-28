@@ -17,6 +17,9 @@ text, the website, release notes and example content.
 | universal modifier      | `universal: true`          | A modifier that applies to every figure, with its own videos                                             |
 | variant                 | `IPatternModifierRef`      | A figure danced with one attached modifier, with its own videos and any values of its own                |
 | note                    | `IFigureNote`              | Something learned about a figure, saved without a name: a clip and/or a line. De _Notiz_                 |
+| leads into              | `INoteOption`              | A note's options for what can come next, each one or more figures and a line. De _Führt zu_              |
+| carries on              | `carriesOn`                | A note's choice that the figure goes on as usual. De _Geht normal weiter_                                |
+| ways in                 | `waysInto`                 | On a figure: the notes that lead into it. De _Wege hinein_                                               |
 | also called             | `alsoCalled`               | Other names for a figure, as other teachers call it. De _Auch genannt_                                   |
 | detail (of a step)      | `ISequenceStep.note`       | A sequence step's own line of text. De _Detail_. Not "note", which is a figure's                         |
 | sequence                | `ISequence`                | A named run of a list's figures in dancing order (a routine, a Rallye). De _Folge_                       |

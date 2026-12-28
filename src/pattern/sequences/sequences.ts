@@ -333,6 +333,33 @@ export function stepPickerGroups(
 export const MAX_NEXT_HINTS = 5;
 
 /**
+ * The figures `after`'s notes lead into (#186, phase 2), for _Often next_ after the ones from
+ * other sequences (Oliver, 2026-12-27): in note and option order, each once, leaving out the
+ * figure itself and those in [shown], so that both together stay within `MAX_NEXT_HINTS`.
+ */
+export function noteStepHints(
+  after: number | undefined,
+  patterns: readonly IPattern[],
+  shown: readonly IPattern[] = [],
+): IPattern[] {
+  if (after === undefined) return [];
+  const room = MAX_NEXT_HINTS - shown.length;
+  if (room <= 0) return [];
+  const from = patterns.find((p) => p.id === after);
+  const seen = new Set([after, ...shown.map((p) => p.id)]);
+  const hints: IPattern[] = [];
+  for (const note of from?.notes ?? []) {
+    for (const target of (note.leadsInto ?? []).flatMap((o) => o.targets)) {
+      if (seen.has(target.patternId)) continue;
+      seen.add(target.patternId);
+      const pattern = patterns.find((p) => p.id === target.patternId);
+      if (pattern) hints.push(pattern);
+    }
+  }
+  return hints.slice(0, room);
+}
+
+/**
  * The figures that followed `after` in the list's other sequences, most often first (ties by
  * name): the step picker offers them first (#136, phase 3). The Map's links are prerequisites,
  * not "can follow", so they can't suggest a next step; the user's own sequences can. Free steps

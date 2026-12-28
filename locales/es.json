@@ -914,6 +914,7 @@
   "sequenceNoSteps": "Aún no hay pasos. Añade las figuras en el orden en que las bailas.",
   "sequenceFreeStep": "Paso libre",
   "sequenceOftenNext": "A menudo a continuación",
+  "sequenceFromNote": "de una nota",
   "sequenceShowOnMap": "Mostrar secuencia",
   "sequenceShowNone": "Ninguna",
   "sequenceOnMap": "Secuencia: {{name}}",

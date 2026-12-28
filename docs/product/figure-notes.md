@@ -61,17 +61,21 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 - **Deleting a figure** deletes its notes; the question says how many.
 - A **read-only** list shows notes, without _Add_, _Edit_ or _Delete_, and hides the section
   when the figure has none.
-- **Leads into (optional)** in the note form (phase 2 of #186,
-  [`docs/plans/note-leads-into.md`](../plans/note-leads-into.md)): up to 5 options, each 1 to 10
+- **Leads into (optional)** in the note form (phase 2 of #186): up to 5 options, each 1 to 10
   figures (any of which it can end in, each maybe as a variant) and a line; and **Carries on**,
   only when chosen. The note's row reads "During → Ride A, Ride B · One-Foot Spin · carries on";
-  the open note lists the options, and tapping a figure there opens it.
+  the open note lists the options, and tapping a figure there opens it. _+ Figure_ opens a
+  picker (fuzzy search, picked ones on top, the note's own figure too); tapping a figure in an
+  option shows its variant strip. Options are alternatives; who chooses goes in the line.
 - **Ways in · n** in a figure's details, before _Notes_: one line per note leading into it
   ("From Slingshot · During"), opening that note on its figure. Absent when there is none.
 - Deleting a figure takes it out of every note's options (its delete question counts the notes
   leading in), and a deleted variant leaves the plain figure. _Make it a modifier_ and _Make it a
   figure_ ask first when the note leads somewhere, since that is dropped.
-- Notes and other names come along in **exports** (a note's videos as a figure's: files only in
+- A sequence's **Often next** also offers the figures the last step's notes lead into, after
+  those from other sequences ([sequences.md](sequences.md)), and the name filter reads the
+  options' lines as it reads a note's text.
+- Notes (with where they lead, export 3.16) and other names come along in **exports** (a note's videos as a figure's: files only in
   an export with videos, transcripts only when chosen; a note left with nothing is dropped) and
   in **published** lists (only links, no transcripts, and not when a note was added; a note whose
   only videos were on the phone keeps its text, or goes).
@@ -93,17 +97,23 @@ about it, saved without a name ([#186](https://github.com/OliverHenrichs/dpm/iss
 | _Make it a figure_ removes the note only when the new figure is saved                     | `usePatternCrud.test.ts`, `__tests__/components/FigureNotes.test.tsx`       |
 | A finished video job replaces a note's video, in storage and in an open note form         | `__tests__/unit/replaceVideo.test.ts`, `NoteVideoTools.test.tsx`            |
 | A read-only list shows notes without changing them                                        | `__tests__/components/FigureNotes.test.tsx`                                 |
+| An option has 1 to 10 figures, all in the list; a note at most 5 options                  | `__tests__/unit/noteLeads.test.ts`, `usePatternCrud.test.ts`                |
+| Deleting a figure drops it from every option; a deleted variant leaves the plain figure   | `__tests__/unit/noteLeads.test.ts`, `usePatternCrud.test.ts`                |
+| Options round-trip, and a damaged file or followed list can't leave a dangling id         | `__tests__/unit/noteLeads.test.ts`, `ExportImportRoundTrip.test.ts`         |
+| Ways in lists every note leading into the figure, and nothing else                        | `__tests__/components/NoteLeadsUI.test.tsx`                                 |
+| Often next: sequences first, then notes' targets, at most five, each once                 | `__tests__/unit/noteLeads.test.ts`, `NoteLeadsUI.test.tsx`                  |
+| Converting a note that leads somewhere asks first                                         | `__tests__/components/NoteLeadsUI.test.tsx`                                 |
 
 ## Not built yet
 
-Later phases of #186: _Leads into_ and _Ways in_, modifier groups (no rhythm on their variants for
-now), connections on the Map. Left out on purpose: notes that belong to no figure, subscribers
+Later phases of #186: modifier groups (no rhythm on their variants for now), connections on the
+Map. Leads from a figure without a note, and counts or rhythm on a lead, are left out. Left out on purpose: notes that belong to no figure, subscribers
 suggesting notes, notes in Reels, a note badge on the Map's boxes, and universal modifiers as a
 target of _Make it a modifier_.
 
 ## Code
 
-`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`; `convertNote.ts` and `NoteToModifier.tsx`, _Make it a modifier_ and _Make it a figure_; `useNoteVideoTools.tsx`), notes' videos in `replaceVideoInPattern` and `applyRefReplacements`, `saveNote`, `deleteNote`, `noteToModifier` and `noteToFigure` in `usePatternCrud`, the
+`src/pattern/notes/` (`notes.ts`: limits, cleaning, matching; `AlsoCalledInput.tsx`; `FigureNotes.tsx`, the details' section; `NoteForm.tsx`; `convertNote.ts` and `NoteToModifier.tsx`, _Make it a modifier_ and _Make it a figure_; `useNoteVideoTools.tsx`; `leads.ts`, `NoteLeadsInput.tsx`, `LeadPicker.tsx` and `WaysIn.tsx`, where a note leads), notes' videos in `replaceVideoInPattern` and `applyRefReplacements`, `saveNote`, `deleteNote`, `noteToModifier` and `noteToFigure` in `usePatternCrud`, the
 importer's repairs in `src/pattern/data/validation/normalizeList.ts`.
 
 ## Decisions

@@ -914,6 +914,7 @@
   "sequenceNoSteps": "এখনো কোনো ধাপ নেই। যে ক্রমে নাচেন সেই ক্রমে প্যাটার্ন যোগ করুন।",
   "sequenceFreeStep": "মুক্ত ধাপ",
   "sequenceOftenNext": "প্রায়ই এর পরে",
+  "sequenceFromNote": "একটি নোট থেকে",
   "sequenceShowOnMap": "অনুক্রম দেখান",
   "sequenceShowNone": "কোনোটি নয়",
   "sequenceOnMap": "অনুক্রম: {{name}}",

@@ -107,4 +107,5 @@ The Map's part lives in `src/pattern/graph/` but is described here, since the gr
 - **"In: …"** is `PatternDetails`' `sequences` / `onOpenSequence` props (`sequencesUsing`); both
   hosts pass them. Without `onOpenSequence` the names aren't links.
 - **_Often next_** is `nextStepHints(sequences, lastFigureId(steps), patterns, draft.id)`,
-  computed in `SequenceForm` and shown by `StepPicker` only while the search is empty.
+  then `noteStepHints` (the last figure's notes' targets, "from a note") fills it up to five;
+  both computed in `SequenceForm` and shown by `StepPicker` only while the search is empty.
