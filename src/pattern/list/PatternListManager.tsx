@@ -8,6 +8,7 @@ import { SegmentedControl } from "@/src/common/ui";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
   IModifier,
+  IModifierGroup,
   IPattern,
   IVideoReference,
   NewModifier,
@@ -21,6 +22,7 @@ import EditPatternModal, {
 } from "@/src/pattern/list/EditPatternModal";
 import ModifierList from "@/src/pattern/list/ModifierList";
 import EditModifierForm from "@/src/pattern/list/EditModifierForm";
+import ModifierGroupForm from "@/src/pattern/list/ModifierGroupForm";
 import PatternListTemplateModal from "@/src/pattern/list/PatternListTemplateModal";
 import {
   countPatternsByLevel,
@@ -84,6 +86,9 @@ const PatternListManager = () => {
     addModifier,
     editModifier,
     deleteModifier,
+    modifierGroups,
+    saveModifierGroup,
+    deleteModifierGroup,
     deleteSequence,
     addPatternType,
     saveList,
@@ -119,6 +124,12 @@ const PatternListManager = () => {
   );
   const [isAddingModifier, setIsAddingModifier] = useState(false);
   const [isEditingModifier, setIsEditingModifier] = useState(false);
+  // _+ Variant_ on a group card: the new modifier's group.
+  const [variantGroupId, setVariantGroupId] = useState<string | undefined>();
+  // The group form: a new group (null) or the one being edited.
+  const [editingGroup, setEditingGroup] = useState<
+    IModifierGroup | null | undefined
+  >(undefined);
   const [selectedModifier, setSelectedModifier] = useState<
     IModifier | undefined
   >(undefined);
@@ -292,7 +303,18 @@ const PatternListManager = () => {
   };
 
   const handleAddModifier = async (modifier: NewModifier | IModifier) => {
-    if (await addModifier(modifier)) setIsAddingModifier(false);
+    if (await addModifier(modifier)) closeAddModifier();
+  };
+
+  const closeAddModifier = () => {
+    setIsAddingModifier(false);
+    setVariantGroupId(undefined);
+  };
+
+  const handleSaveGroup = async (group: IModifierGroup) => {
+    const saved = await saveModifierGroup(group);
+    if (saved) setEditingGroup(undefined);
+    return saved;
   };
 
   const handleSaveModifier = async (modifier: NewModifier | IModifier) => {
@@ -347,13 +369,17 @@ const PatternListManager = () => {
           visible={isAddingModifier}
           animationType="slide"
           transparent
-          onRequestClose={() => setIsAddingModifier(false)}
+          onRequestClose={closeAddModifier}
         >
           <ModalOverlay padding="none">
             <View style={styles.modalContent}>
               <EditModifierForm
+                // A new form for each group's _+ Variant_, so it seeds from it.
+                key={variantGroupId ?? "new"}
+                groups={modifierGroups}
+                initialGroupId={variantGroupId}
                 onAccepted={handleAddModifier}
-                onCancel={() => setIsAddingModifier(false)}
+                onCancel={closeAddModifier}
               />
             </View>
           </ModalOverlay>
@@ -367,10 +393,32 @@ const PatternListManager = () => {
           <ModalOverlay padding="none">
             <View style={styles.modalContent}>
               <EditModifierForm
+                key={selectedModifier?.id}
                 existing={selectedModifier}
+                groups={modifierGroups}
                 onAccepted={handleSaveModifier}
                 onCancel={() => setIsEditingModifier(false)}
               />
+            </View>
+          </ModalOverlay>
+        </Modal>
+
+        <Modal
+          visible={editingGroup !== undefined}
+          animationType="slide"
+          transparent
+          onRequestClose={() => setEditingGroup(undefined)}
+        >
+          <ModalOverlay padding="none">
+            <View style={styles.modalContent}>
+              {editingGroup !== undefined && (
+                <ModifierGroupForm
+                  key={editingGroup?.id ?? "new"}
+                  existing={editingGroup ?? undefined}
+                  onSave={handleSaveGroup}
+                  onCancel={() => setEditingGroup(undefined)}
+                />
+              )}
             </View>
           </ModalOverlay>
         </Modal>
@@ -567,6 +615,14 @@ const PatternListManager = () => {
               onEdit={handleEditModifier}
               onDelete={deleteModifier}
               onEditList={editList}
+              groups={modifierGroups}
+              onAddGroup={() => setEditingGroup(null)}
+              onEditGroup={setEditingGroup}
+              onDeleteGroup={deleteModifierGroup}
+              onAddVariant={(groupId) => {
+                setVariantGroupId(groupId);
+                setIsAddingModifier(true);
+              }}
             />
           )}
         </View>

@@ -278,7 +278,7 @@ const FigureNotes: React.FC<FigureNotesProps> = ({
           <NoteForm
             // A new form for each note, so the draft re-seeds.
             key={editing?.id ?? "new"}
-            pattern={pattern}
+            subject={{ kind: "figure", pattern }}
             patterns={patterns}
             patternTypes={patternTypes}
             modifiers={modifiers}
@@ -342,7 +342,7 @@ const FigureNotes: React.FC<FigureNotesProps> = ({
  * One note in the list: its first video's still, three lines of text, then where it sits and
  * leads ("During → Ride A, Ride B · One-Foot Spin"), and when.
  */
-const NoteRow: React.FC<{
+export const NoteRow: React.FC<{
   note: IFigureNote;
   patterns: IPattern[];
   modifiers: IModifier[];
@@ -408,7 +408,7 @@ function leadsLine(
  * Where in the figure (and, given, where it leads), when it was added, how many videos, and
  * (not compact) its tags.
  */
-const NoteMeta: React.FC<{
+export const NoteMeta: React.FC<{
   note: IFigureNote;
   compact?: boolean;
   leads?: string;

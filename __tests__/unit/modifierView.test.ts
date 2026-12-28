@@ -4,8 +4,9 @@ import {
   EMPTY_MODIFIER_FILTER,
   filterModifiers,
   sortModifiers,
+  splitByGroup,
 } from "@/src/pattern/list/modifierView";
-import { IModifier } from "@/src/pattern/types/IPatternList";
+import { IModifier, IModifierGroup } from "@/src/pattern/types/IPatternList";
 
 function modifier(
   name: string,
@@ -146,5 +147,61 @@ describe("buildModifierEntries", () => {
         (e) => e.kind === "modifier",
       ),
     ).toBe(true);
+  });
+});
+
+describe("splitByGroup", () => {
+  const group: IModifierGroup = {
+    id: "g",
+    name: "Anchor",
+    position: "postfix",
+    description: "Tension in the connection",
+    notes: [{ id: "n", text: "a placeholder anchor", videoRefs: [] }],
+  };
+  const b = { ...modifier("B variant", "postfix", true), groupId: "g" };
+  const a = { ...modifier("A variant", "postfix", true), groupId: "g" };
+  // A link to a group the list lacks counts as no group.
+  const stray = { ...modifier("Stray", "postfix", true), groupId: "gone" };
+  const all = [hesitation, b, a, duck, stray];
+  const byName = { field: "name" as const, order: "asc" as const };
+  const split = (filter = EMPTY_MODIFIER_FILTER) =>
+    splitByGroup(all, [group], filter, byName);
+
+  it("puts a group's variants, sorted, in its card and the rest below", () => {
+    const { groups, ungrouped } = split();
+    expect(groups.map((g) => names(g.variants))).toEqual([
+      ["A variant", "B variant"],
+    ]);
+    expect(names(ungrouped)).toEqual(["Hesitation", "Stray", "with Duck"]);
+  });
+
+  it("shows every variant when a search matches the group's own text", () => {
+    for (const name of ["anchor", "CONNECTION", "placeholder"]) {
+      const { groups } = split({ ...EMPTY_MODIFIER_FILTER, name });
+      expect(names(groups[0].variants)).toEqual(["A variant", "B variant"]);
+    }
+  });
+
+  it("narrows the variants by a search for one, and hides a group nothing matches", () => {
+    expect(
+      split({ ...EMPTY_MODIFIER_FILTER, name: "b var" }).groups.map((g) =>
+        names(g.variants),
+      ),
+    ).toEqual([["B variant"]]);
+    expect(split({ ...EMPTY_MODIFIER_FILTER, name: "duck" }).groups).toEqual(
+      [],
+    );
+  });
+
+  it("hides groups when the filter rules out their position or universal modifiers", () => {
+    expect(
+      split({ ...EMPTY_MODIFIER_FILTER, positions: ["prefix"] }).groups,
+    ).toEqual([]);
+    expect(
+      split({ ...EMPTY_MODIFIER_FILTER, kinds: ["attached"] }).groups,
+    ).toEqual([]);
+    expect(
+      split({ ...EMPTY_MODIFIER_FILTER, kinds: ["universal"] }).groups,
+    ).toHaveLength(1);
   });
 });

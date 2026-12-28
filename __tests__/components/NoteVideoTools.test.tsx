@@ -103,7 +103,7 @@ function renderNoteForm(note: IFigureNote) {
   const onSave = jest.fn(async (_: IFigureNote) => true);
   renderWithProviders(
     <NoteForm
-      pattern={pattern}
+      subject={{ kind: "figure", pattern }}
       patterns={[pattern]}
       patternTypes={[]}
       modifiers={[]}
