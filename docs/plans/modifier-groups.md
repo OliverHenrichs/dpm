@@ -43,12 +43,6 @@ an anchor variant without a name a home, as a note in the group.
 - A step's counts don't change with a pick: group variants have no counts or rhythm (Oliver,
   2026-12-27; the 2026-10-31 rule stands).
 
-### Picks on notes
-
-- The note form gets **Danced as (optional)** after _Where in the figure_: the same variant strip
-  and group rows as a step, for a note about the figure danced a certain way. The row and the
-  open note say so ("with Inside Turn · Anchor: _variant_"). _(Question 1 below.)_
-
 ### Figure details and the rest
 
 - The figure's variant strip in its details and its form stays as it is: a grouped variant is
@@ -61,7 +55,7 @@ an anchor variant without a name a home, as a note in the group.
 
 ### Changing and deleting
 
-- **Moving a modifier into a group**: a step or note that had it as its one variant gets it as
+- **Moving a modifier into a group**: a step that had it as its one variant gets it as
   that group's pick instead, unless it already has a pick there (then the variant goes).
 - **Taking a modifier out of a group** (or deleting the group): a pick of it becomes the step's
   or note's variant when that is free, else it goes.
@@ -95,16 +89,9 @@ interface ISequenceFigureStep {
   /** At most one grouped modifier per group, beside `modifierId`. Absent rather than empty. */
   picks?: string[];
 }
-
-interface IFigureNote {
-  // …
-  /** Question 1: the figure danced as a variant and group picks, as a step. */
-  modifierId?: string;
-  picks?: string[];
-}
 ```
 
-- `modifierId` on a step or note never names a grouped modifier; `picks` names only grouped ones,
+- `modifierId` on a step never names a grouped modifier; `picks` names only grouped ones,
   one per group.
 - Export format **3.17.0**. `normalizeList` drops a `groupId` to a missing group or on an
   attached modifier, forces a grouped modifier's position to its group's, and repairs picks
@@ -119,7 +106,7 @@ interface IFigureNote {
 ## Rules that must hold (each with a test)
 
 - A grouped modifier is universal and has its group's position.
-- A step or note has at most one pick per group, every pick a grouped modifier, and its variant
+- A step has at most one pick per group, every pick a grouped modifier, and its variant
   is never a grouped modifier.
 - Moving a modifier into or out of a group, deleting a group and deleting a modifier keep that
   rule, moving the choice between variant and pick rather than dropping it where it fits.
@@ -134,18 +121,13 @@ interface IFigureNote {
    `usePatternCrud` (group add/edit/delete, a modifier's group, deleting a modifier).
 2. Groups in the Modifiers tab: the group card, the group form, _Group_ in the modifier form,
    _+ Variant_, deleting a group; group notes with _Make it a modifier_; search.
-3. Picks on sequence steps (row, player, Map overlay label) and, with question 1, on notes; the
+3. Picks on sequence steps (row, player, Map overlay label); the
    "Anchor:" heading in the figure's variant strip; the website and the specs. The last PR
    deletes this plan.
 
 DPM (Dev) needs no rebuild: no native code changes.
 
-## Questions
-
-1. **Notes "danced as"**: the design lets a note carry a variant and group picks, like a step. Is
-   that worth it now, or should notes wait (a note's text can say "with an Inside Turn")?
-
 ## Left out of phase 3
 
 Counts or rhythm on group variants (Oliver, 2026-12-27), attached modifiers in groups, picks on
-_Leads into_ targets, groups across lists, and the Map's connections (phase 4).
+notes ("danced as"; a note's text can say it. Oliver, 2026-12-28), picks on _Leads into_ targets, groups across lists, and the Map's connections (phase 4).
