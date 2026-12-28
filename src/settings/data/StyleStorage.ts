@@ -27,7 +27,7 @@ export async function saveStyle(style: AppStyle): Promise<void> {
 
 const COMPACT_LIST_KEY = "@compactList";
 
-/** Whether the pattern list is in compact mode; off unless chosen, or when the read fails. */
+/** Whether lists are in compact mode; off unless chosen, or when the read fails. */
 export async function loadStoredCompactList(): Promise<boolean> {
   try {
     return (await AsyncStorage.getItem(COMPACT_LIST_KEY)) === "true";

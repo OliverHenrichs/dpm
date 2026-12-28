@@ -12,12 +12,24 @@ import {
 import { RevealTextInput } from "@/src/common/components/reveal";
 import { playsInApp } from "@/src/videoLinks/videoLinks";
 import { playableLink } from "@/src/common/utils/videoHosts";
+import { extractYouTubeVideoId } from "@/src/common/utils/YouTubeUtils";
+import { readClipTimes } from "@/src/common/utils/TImeUtils";
+import ClipTimeFields, {
+  ClipTimeText,
+} from "@/src/common/components/ClipTimeFields";
+import type { IVideoReference } from "@/src/pattern/types/IPatternList";
 
 export type AddVideoModalProps = {
   visible: boolean;
   onClose: () => void;
   onPickFromLibrary: () => void;
-  onAddUrl: (url: string, startTime?: number) => void;
+  /** The link as the video to add, with the part of it to play. */
+  onAddUrl: (ref: IVideoReference) => void;
+  /**
+   * Offers an end time for a YouTube link, to play one part of a long video (#145). Off where
+   * the whole video is needed, as for a sequence's steps.
+   */
+  withEndTime?: boolean;
 };
 
 const AddVideoModal: React.FC<AddVideoModalProps> = ({
@@ -25,20 +37,23 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
   onClose,
   onPickFromLibrary,
   onAddUrl,
+  withEndTime = true,
 }) => {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
 
   const [url, setUrl] = useState("");
-  const [startTimeText, setStartTimeText] = useState("");
+  const [times, setTimes] = useState<ClipTimeText>({ start: "", end: "" });
+  const [timeError, setTimeError] = useState("");
   const [urlError, setUrlError] = useState("");
   /** The link already warned about as one DPM cannot play; adding it again goes ahead. */
   const [warned, setWarned] = useState("");
 
   const handleClose = () => {
     setUrl("");
-    setStartTimeText("");
+    setTimes({ start: "", end: "" });
     setUrlError("");
+    setTimeError("");
     setWarned("");
     onClose();
   };
@@ -50,17 +65,8 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
 
   const warning = !!url.trim() && warned === url.trim();
 
-  const parseStartTime = (text: string): number | undefined => {
-    const trimmed = text.trim();
-    if (!trimmed) return undefined;
-    // Accept "MM:SS" or "H:MM:SS" notation
-    const parts = trimmed.split(":").map(Number);
-    if (parts.some(isNaN)) return undefined;
-    if (parts.length === 1) return parts[0];
-    if (parts.length === 2) return parts[0] * 60 + parts[1];
-    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-    return undefined;
-  };
+  // Only YouTube's player stops at a given time, so only a YouTube link is offered one.
+  const offersEnd = withEndTime && !!extractYouTubeVideoId(url.trim());
 
   const handleAddUrl = () => {
     const trimmed = url.trim();
@@ -77,13 +83,13 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
       setWarned(trimmed);
       return;
     }
-    const startTime = parseStartTime(startTimeText);
-    setUrl("");
-    setStartTimeText("");
-    setUrlError("");
-    setWarned("");
-    onClose();
-    onAddUrl(playableLink(trimmed), startTime);
+    const clip = readClipTimes(times.start, times.end, offersEnd);
+    if (clip.error) {
+      setTimeError(clip.error);
+      return;
+    }
+    handleClose();
+    onAddUrl({ type: "url", value: playableLink(trimmed), ...clip });
   };
 
   return (
@@ -123,13 +129,14 @@ const AddVideoModal: React.FC<AddVideoModalProps> = ({
           keyboardType="url"
         />
         {!!urlError && <Text style={styles.errorText}>{urlError}</Text>}
-        <RevealTextInput
-          style={styles.input}
-          placeholder={t("startTimePlaceholder")}
-          placeholderTextColor={theme.colors.textMuted}
-          value={startTimeText}
-          onChangeText={setStartTimeText}
-          keyboardType="numbers-and-punctuation"
+        <ClipTimeFields
+          value={times}
+          onChange={(next) => {
+            setTimes(next);
+            if (timeError) setTimeError("");
+          }}
+          withEnd={offersEnd}
+          error={timeError}
         />
         {warning && (
           <Text style={styles.errorText}>{t("videoLinkWontPlay")}</Text>

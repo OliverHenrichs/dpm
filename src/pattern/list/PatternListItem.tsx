@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useActiveListLevels } from "@/src/pattern/data/components/ActivePatternListContext";
 import { levelName } from "@/src/pattern/types/PatternLevel";
 import { prefersDarkText } from "@/src/common/theme/contrast";
+import { textMatch } from "@/src/pattern/notes/notes";
 
 interface PatternListItemProps {
   pattern: IPattern;
@@ -38,6 +39,11 @@ interface PatternListItemProps {
   sequences?: ISequence[];
   /** Opens a sequence from the figure's "In: …". */
   onOpenSequence?: (id: string) => void;
+  /**
+   * The name filter's text. A row it matches only through another name or a note says which,
+   * on a line of its own.
+   */
+  textQuery?: string;
 }
 
 const PatternListItem: React.FC<PatternListItemProps> = ({
@@ -54,6 +60,7 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
   onDelete,
   sequences,
   onOpenSequence,
+  textQuery,
 }) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
@@ -67,6 +74,14 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
       onSelect(pattern);
     }
   };
+
+  const match = textQuery ? textMatch(pattern, textQuery) : undefined;
+  const matchLine =
+    match?.kind === "alsoCalled"
+      ? t("alsoCalledMatch", { name: match.name })
+      : match?.kind === "note"
+        ? t("noteMatch", { excerpt: match.excerpt })
+        : undefined;
 
   const type = patternTypes?.find((pt) => pt.id === pattern.typeId);
   // Every video of the pattern, its own and those of it with a modifier.
@@ -145,16 +160,29 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
           ) : undefined
         }
         subtitle={
-          compact ? undefined : (
-            <View style={styles.metaLine}>
-              {type && <TypeLabel slug={type.slug} color={type.color} />}
-              {!!level && (
-                <Text style={styles.metaText} numberOfLines={1}>
-                  {type ? `· ${level}` : level}
+          compact ? (
+            matchLine && (
+              <Text style={styles.matchLine} numberOfLines={1}>
+                {matchLine}
+              </Text>
+            )
+          ) : (
+            <>
+              <View style={styles.metaLine}>
+                {type && <TypeLabel slug={type.slug} color={type.color} />}
+                {!!level && (
+                  <Text style={styles.metaText} numberOfLines={1}>
+                    {type ? `· ${level}` : level}
+                  </Text>
+                )}
+                {videoBadge}
+              </View>
+              {matchLine && (
+                <Text style={styles.matchLine} numberOfLines={1}>
+                  {matchLine}
                 </Text>
               )}
-              {videoBadge}
-            </View>
+            </>
           )
         }
         trailing={
@@ -191,12 +219,15 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
         visible={showConfirmDelete}
         title={t("deletePattern")}
         message={
-          usedIn.length > 0
+          (usedIn.length > 0
             ? t("deletePatternInSequences", {
                 name: pattern.name,
                 sequences: usedIn.map((s) => s.name).join(", "),
               })
-            : t("deletePatternConfirm", { name: pattern.name })
+            : t("deletePatternConfirm", { name: pattern.name })) +
+          (pattern.notes?.length
+            ? " " + t("deletePatternNotes", { count: pattern.notes.length })
+            : "")
         }
         closeLabel={t("cancel")}
         onClose={() => setShowConfirmDelete(false)}
@@ -262,6 +293,11 @@ const styles = StyleSheet.create((theme) => ({
   metaText: {
     ...theme.typography.caption,
     flexShrink: 1,
+    color: theme.colors.textMuted,
+  },
+  matchLine: {
+    ...theme.typography.caption,
+    fontStyle: "italic",
     color: theme.colors.textMuted,
   },
   videoCount: {

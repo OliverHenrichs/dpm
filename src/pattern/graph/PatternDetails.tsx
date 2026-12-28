@@ -24,6 +24,7 @@ import {
 import VideoCarousel from "@/src/common/components/VideoCarousel";
 import ModifierPillStrip from "@/src/pattern/list/ModifierPillStrip";
 import TranscriptSheet from "@/src/transcribe/components/TranscriptSheet";
+import FigureNotes from "@/src/pattern/notes/FigureNotes";
 import { effectiveVariant } from "@/src/pattern/types/VariantOverrides";
 
 type PatternDetailsProps = {
@@ -122,6 +123,13 @@ const PatternDetails: React.FC<PatternDetailsProps> = ({
     <View
       style={[styles.detailsContainer, !showTopSeparator && styles.unseparated]}
     >
+      {!!selectedPattern.alsoCalled?.length && (
+        <Text style={styles.alsoCalled}>
+          {t("alsoCalledLine", {
+            names: selectedPattern.alsoCalled.join(", "),
+          })}
+        </Text>
+      )}
       {!!shown.description && (
         <Text style={styles.patternDetailsDesc}>{shown.description}</Text>
       )}
@@ -160,6 +168,7 @@ const PatternDetails: React.FC<PatternDetailsProps> = ({
         }
         onClose={() => setTranscriptOf(null)}
       />
+      <FigureNotes pattern={selectedPattern} />
       <View style={styles.patternDetailsRow}>
         <View style={styles.patternDetailsCol}>
           <Text style={styles.label}>{t("counts")}:</Text>
@@ -375,6 +384,11 @@ const styles = StyleSheet.create((theme) => {
       ...theme.typography.headline,
       marginBottom: theme.space.xs,
       color: theme.colors.text,
+    },
+    alsoCalled: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textMuted,
+      marginBottom: theme.space.xs,
     },
     patternDetailsDesc: {
       ...theme.typography.bodySmall,

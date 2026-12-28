@@ -7,6 +7,7 @@ import {
 } from "@/src/pattern/data/types/IExportData";
 import { generateUUID } from "@/src/pattern/types/PatternType";
 import { withSequenceVideo } from "@/src/pattern/sequences/sequences";
+import { mapNoteVideos } from "@/src/pattern/notes/notes";
 import { validateExportData } from "@/src/pattern/data/validation/validateExportData";
 import {
   ImportMessage,
@@ -87,11 +88,29 @@ export async function importPatternLists(): Promise<IImportPatternListResult> {
           );
           updatedModifierRefs.push({ ...modRef, videoRefs: modRefVideoRefs });
         }
-        updatedPatterns.push({
-          ...pattern,
-          videoRefs,
-          modifierRefs: updatedModifierRefs,
-        });
+        // Each note's videos, as the figure's; a note left with nothing is dropped.
+        const updatedNotes = [];
+        for (const note of pattern.notes ?? []) {
+          const noteVideoRefs = await addVideoRefs(
+            `pattern:${pattern.id}+note:${note.id}`,
+            where,
+            note.videoRefs,
+            data,
+            warnings,
+          );
+          updatedNotes.push({ ...note, videoRefs: noteVideoRefs });
+        }
+        updatedPatterns.push(
+          mapNoteVideos(
+            {
+              ...pattern,
+              videoRefs,
+              modifierRefs: updatedModifierRefs,
+              ...(pattern.notes && { notes: updatedNotes }),
+            },
+            (refs) => refs,
+          ),
+        );
       }
       // A sequence's video, restored as a figure's; one that cannot be takes its marks along.
       let updatedSequences = list.sequences;

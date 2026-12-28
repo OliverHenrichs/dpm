@@ -109,14 +109,23 @@ export function applyTagEdits(
 ): IPattern[] {
   if (edits.size === 0) return patterns;
   let changed = false;
+  const sameTags = (a: readonly string[], b: readonly string[]) =>
+    a.length === b.length && a.every((tag, i) => tag === b[i]);
   const next = patterns.map((pattern) => {
     const tags = editTags(pattern.tags, edits);
-    const same =
-      tags.length === pattern.tags.length &&
-      tags.every((tag, i) => tag === pattern.tags[i]);
-    if (same) return pattern;
+    // A note's tags take the same edits; a note left without any loses the key.
+    let notesChanged = false as boolean;
+    const notes = pattern.notes?.map((note) => {
+      if (!note.tags) return note;
+      const noteTags = editTags(note.tags, edits);
+      if (sameTags(noteTags, note.tags)) return note;
+      notesChanged = true;
+      const { tags: _tags, ...rest } = note;
+      return noteTags.length > 0 ? { ...rest, tags: noteTags } : rest;
+    });
+    if (sameTags(tags, pattern.tags) && !notesChanged) return pattern;
     changed = true;
-    return { ...pattern, tags };
+    return notesChanged ? { ...pattern, tags, notes } : { ...pattern, tags };
   });
   return changed ? next : patterns;
 }

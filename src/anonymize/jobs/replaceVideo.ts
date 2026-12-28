@@ -41,40 +41,60 @@ export function replaceVideoInPattern(
   oldUri: string,
   update: VideoUpdate,
 ): IPattern {
-  let changed = false;
-  const swap = (refs: IVideoReference[]) => {
-    if (!refs.some((ref) => ref.value === oldUri)) return refs;
-    const present = new Set(refs.map((ref) => ref.value));
-    let room = MAX_VIDEOS - refs.length;
-    const next = refs.flatMap((ref) => {
-      if (ref.value !== oldUri) return [ref];
-      const [first, ...added] = applyUpdate(update, ref);
-      const fresh = added.filter((next) => {
-        if (present.has(next.value) || room <= 0) return false;
-        present.add(next.value);
-        room--;
-        return true;
-      });
-      return [first, ...fresh];
-    });
-    // An update already applied (a transcript added to the same video, both kept) yields the
-    // same references again. Reporting that as a change made an open edit form treat every job
-    // progress tick as a new set of videos.
-    if (
-      next.length === refs.length &&
-      next.every((ref, i) => sameVideoRef(ref, refs[i]))
-    ) {
-      return refs;
-    }
-    changed = true;
-    return next;
-  };
-  const videoRefs = swap(pattern.videoRefs);
+  const videoRefs = replaceVideoInRefs(pattern.videoRefs, oldUri, update);
+  let changed = videoRefs !== pattern.videoRefs;
   const modifierRefs = pattern.modifierRefs.map((m) => {
-    const swapped = swap(m.videoRefs);
-    return swapped === m.videoRefs ? m : { ...m, videoRefs: swapped };
+    const swapped = replaceVideoInRefs(m.videoRefs, oldUri, update);
+    if (swapped === m.videoRefs) return m;
+    changed = true;
+    return { ...m, videoRefs: swapped };
   });
-  return changed ? { ...pattern, videoRefs, modifierRefs } : pattern;
+  // A note's videos are a group of their own, as a variant's are (#186).
+  const notes = pattern.notes?.map((n) => {
+    const swapped = replaceVideoInRefs(n.videoRefs, oldUri, update);
+    if (swapped === n.videoRefs) return n;
+    changed = true;
+    return { ...n, videoRefs: swapped };
+  });
+  return changed
+    ? { ...pattern, videoRefs, modifierRefs, ...(notes && { notes }) }
+    : pattern;
+}
+
+/**
+ * Applies [update] to the video at [oldUri] in one group of videos (a figure's, a variant's or a
+ * note's). The same array when nothing changed. A video already in the group is not added twice,
+ * and the group never grows past [MAX_VIDEOS] (see [replaceVideoInPattern]).
+ */
+export function replaceVideoInRefs(
+  refs: IVideoReference[],
+  oldUri: string,
+  update: VideoUpdate,
+): IVideoReference[] {
+  if (!refs.some((ref) => ref.value === oldUri)) return refs;
+  const present = new Set(refs.map((ref) => ref.value));
+  let room = MAX_VIDEOS - refs.length;
+  const next = refs.flatMap((ref) => {
+    if (ref.value !== oldUri) return [ref];
+    const [first, ...added] = applyUpdate(update, ref);
+    const fresh = added.filter((next) => {
+      if (present.has(next.value) || room <= 0) return false;
+      present.add(next.value);
+      room--;
+      return true;
+    });
+    return [first, ...fresh];
+  });
+  // An update already applied (a transcript added to the same video, both kept) yields the
+  // same references again. Reporting that as a change made an open edit form treat every job
+  // progress tick as a new set of videos.
+  if (
+    next.length === refs.length &&
+    next.every((ref, i) => sameVideoRef(ref, refs[i]))
+  ) {
+    return refs;
+  }
+  return next;
 }
 
 /**
@@ -136,16 +156,17 @@ function sameVideoRef(a: IVideoReference, b: IVideoReference): boolean {
   );
 }
 
-/** Whether [pattern] references the video at [uri] — its own, or a modifier combination's. */
+/** Whether [pattern] references the video at [uri]: its own, a variant's or a note's. */
 export function patternHasVideo(
-  pattern: Pick<IPattern, "videoRefs" | "modifierRefs">,
+  pattern: Pick<IPattern, "videoRefs" | "modifierRefs" | "notes">,
   uri: string,
 ): boolean {
   return (
     (pattern.videoRefs ?? []).some((v) => v.value === uri) ||
     (pattern.modifierRefs ?? []).some((m) =>
       m.videoRefs.some((v) => v.value === uri),
-    )
+    ) ||
+    (pattern.notes ?? []).some((n) => n.videoRefs.some((v) => v.value === uri))
   );
 }
 
@@ -176,6 +197,17 @@ export function applyReplacements<
       oldUri,
       update,
     ) as unknown as T;
+  }
+  return result;
+}
+
+/** [applyReplacements] for one group of videos: a note's in its form, or as it is saved. */
+export function applyRefReplacements(
+  refs: IVideoReference[],
+): IVideoReference[] {
+  let result = refs;
+  for (const [oldUri, { update }] of replacements) {
+    result = replaceVideoInRefs(result, oldUri, update);
   }
   return result;
 }

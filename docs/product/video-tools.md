@@ -88,6 +88,8 @@ these tools.
 - Another app can share a video or a link to DPM. If a video is waiting for its link, DPM offers
   the link for it. Otherwise it offers to add the video to a figure of the open list or start a
   new figure with it. The open list must be the user's own.
+- A shared YouTube link can get a start and end time in the same sheet, as in Add video → link.
+  YouTube's _Share_ with "Start at" fills in the start.
 - Only a video shared this way opens the new figure form: a link into the app (a web page or
   another app opening DPM) cannot hand it a video or a file.
 
@@ -115,7 +117,8 @@ these tools.
 
 - iOS: none of the on-device tools, and no share-in.
 - Remote anonymize providers (planned with a consent step, never built).
-- Put online for a universal modifier's videos, and an end time on links ([#145](https://github.com/OliverHenrichs/dpm/issues/145)).
+- Put online for a universal modifier's videos ([#145](https://github.com/OliverHenrichs/dpm/issues/145)).
+  An end time works on YouTube links only: Vimeo's player and direct video files play to the end.
 - Figure recognition from a video (idea, [#142](https://github.com/OliverHenrichs/dpm/issues/142)).
 
 ## Code

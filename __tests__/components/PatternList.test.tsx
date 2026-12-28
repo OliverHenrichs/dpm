@@ -78,7 +78,7 @@ describe("PatternList", () => {
 
     fireEvent.press(screen.getByLabelText("Filter Figures"));
     fireEvent.changeText(
-      screen.getByPlaceholderText("Search by name..."),
+      screen.getByPlaceholderText("Search names and notes..."),
       "zzzzz",
     );
     fireEvent.press(screen.getByText("Apply"));
@@ -86,6 +86,43 @@ describe("PatternList", () => {
     expect(
       screen.getByText("No figures match the current filters."),
     ).toBeOnTheScreen();
+  });
+
+  it("says on the row when it matched through another name or a note", () => {
+    renderList([
+      createTestPattern(TYPE.id, {
+        id: 1,
+        name: "Slingshot",
+        alsoCalled: ["Catapult"],
+      }),
+      createTestPattern(TYPE.id, {
+        id: 2,
+        name: "Whip",
+        notes: [{ id: "n", text: "Let the left hand go", videoRefs: [] }],
+      }),
+      createTestPattern(TYPE.id, { id: 3, name: "Sugar Push" }),
+    ]);
+    const search = (text: string) => {
+      fireEvent.press(screen.getByLabelText(/Filter Figures/));
+      fireEvent.changeText(
+        screen.getByPlaceholderText("Search names and notes..."),
+        text,
+      );
+      fireEvent.press(screen.getByText("Apply"));
+    };
+
+    search("catapult");
+    expect(screen.getByText("Slingshot")).toBeOnTheScreen();
+    expect(screen.getByText("Also called Catapult")).toBeOnTheScreen();
+    expect(screen.queryByText("Whip")).toBeNull();
+
+    search("hand");
+    expect(screen.getByText("Whip")).toBeOnTheScreen();
+    expect(screen.getByText("Note: Let the left hand go")).toBeOnTheScreen();
+
+    search("sugar");
+    expect(screen.getByText("Sugar Push")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Note:|^Also called/)).toBeNull();
   });
 
   it("expands a row into its details when selected", () => {

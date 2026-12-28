@@ -13,6 +13,14 @@ import { persistVideo } from "@/src/pattern/data/videoFiles";
 import { offerNewVideo } from "@/src/videoLinks/newVideoHandoff";
 import { usePatternCrud } from "@/src/pattern/list/hooks/usePatternCrud";
 import { IPattern, IVideoReference } from "@/src/pattern/types/IPatternList";
+import ClipTimeFields, {
+  ClipTimeText,
+} from "@/src/common/components/ClipTimeFields";
+import { formatTime, readClipTimes } from "@/src/common/utils/TImeUtils";
+import {
+  isYouTubeUrl,
+  youTubeLinkStart,
+} from "@/src/common/utils/YouTubeUtils";
 
 /** A video shared to DPM: a link, or a file the sharing app handed over. */
 export type SharedVideo =
@@ -62,6 +70,14 @@ const AddSharedVideoBody: React.FC<{
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  // A YouTube link can play just one part (#145). YouTube's Share adds "Start at" as `t`.
+  const isYouTube = shared.kind === "link" && isYouTubeUrl(shared.url);
+  const [times, setTimes] = useState<ClipTimeText>(() => {
+    const start =
+      shared.kind === "link" ? youTubeLinkStart(shared.url) : undefined;
+    return { start: start !== undefined ? formatTime(start) : "", end: "" };
+  });
+  const [timeError, setTimeError] = useState("");
 
   if (!activeList || isReadonly) {
     return (
@@ -74,17 +90,23 @@ const AddSharedVideoBody: React.FC<{
     );
   }
 
-  const toReference = async (): Promise<IVideoReference> =>
-    shared.kind === "link"
-      ? { type: "url", value: shared.url }
-      : { type: "local", value: await persistVideo(shared.uri) };
-
   // Errors are reported in the sheet, which stays open: the share is not lost.
   const place = async (work: (ref: IVideoReference) => Promise<void>) => {
+    const clip = isYouTube
+      ? readClipTimes(times.start, times.end, true)
+      : undefined;
+    if (clip?.error) {
+      setTimeError(clip.error);
+      return;
+    }
     setSaving(true);
     setFailed(false);
     try {
-      await work(await toReference());
+      const ref: IVideoReference =
+        shared.kind === "link"
+          ? { type: "url", value: shared.url, ...clip }
+          : { type: "local", value: await persistVideo(shared.uri) };
+      await work(ref);
     } catch (e) {
       console.error("Could not add the shared video:", e);
       setFailed(true);
@@ -125,6 +147,17 @@ const AddSharedVideoBody: React.FC<{
           ? t("shareInAddLink", { url: shared.url, list: activeList.name })
           : t("shareInAddVideo", { list: activeList.name })}
       </AppText>
+      {isYouTube && (
+        <ClipTimeFields
+          value={times}
+          onChange={(next) => {
+            setTimes(next);
+            if (timeError) setTimeError("");
+          }}
+          withEnd
+          error={timeError}
+        />
+      )}
       <Button
         title={t("shareInNewPattern")}
         icon="plus"

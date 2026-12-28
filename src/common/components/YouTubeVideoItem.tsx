@@ -1,7 +1,10 @@
 import { FC } from "react";
 import YoutubePlayer from "react-native-youtube-iframe";
 import { IVideoReference } from "@/src/pattern/types/IPatternList";
-import { extractYouTubeVideoId } from "@/src/common/utils/YouTubeUtils";
+import {
+  extractYouTubeVideoId,
+  youTubeClipParams,
+} from "@/src/common/utils/YouTubeUtils";
 
 export type YouTubeVideoItemProps = {
   videoRef: IVideoReference;
@@ -23,9 +26,7 @@ const YouTubeVideoItem: FC<YouTubeVideoItemProps> = ({
       width={width}
       videoId={videoId}
       play={false}
-      initialPlayerParams={
-        videoRef.startTime != null ? { start: videoRef.startTime } : undefined
-      }
+      initialPlayerParams={youTubeClipParams(videoRef)}
     />
   );
 };

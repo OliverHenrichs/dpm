@@ -3,6 +3,7 @@ import {
   withoutTranscripts,
 } from "@/src/pattern/data/transcripts";
 import { withSequenceVideo } from "@/src/pattern/sequences/sequences";
+import { mapNoteVideos } from "@/src/pattern/notes/notes";
 import {
   IModifier,
   IPattern,
@@ -20,21 +21,31 @@ function onlineVideos(refs: IVideoReference[] | undefined): IVideoReference[] {
 }
 
 /**
- * A pattern as it is published: no local videos, no transcripts (L4), and not when it was added,
- * which says when the publisher was busy with the list and nothing a subscriber needs.
+ * A pattern as it is published: no local videos, no transcripts (L4), and not when it or its
+ * notes were added, which says when the publisher was busy with the list and nothing a
+ * subscriber needs. A note whose only videos were on the phone keeps its text, or goes.
  */
 export function publishedPattern({
   createdAt: _createdAt,
   ...pattern
 }: IPattern): IPattern {
-  return withoutTranscripts({
-    ...pattern,
-    videoRefs: onlineVideos(pattern.videoRefs),
-    modifierRefs: (pattern.modifierRefs ?? []).map((m) => ({
-      ...m,
-      videoRefs: onlineVideos(m.videoRefs),
-    })),
-  });
+  const notes = pattern.notes?.map(
+    ({ createdAt: _noteCreatedAt, ...note }) => note,
+  );
+  return withoutTranscripts(
+    mapNoteVideos(
+      {
+        ...pattern,
+        videoRefs: onlineVideos(pattern.videoRefs),
+        modifierRefs: (pattern.modifierRefs ?? []).map((m) => ({
+          ...m,
+          videoRefs: onlineVideos(m.videoRefs),
+        })),
+        ...(notes && { notes }),
+      },
+      onlineVideos,
+    ),
+  );
 }
 
 /** The list's modifiers as they are published: a universal one keeps only its URL videos. */

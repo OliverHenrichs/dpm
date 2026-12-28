@@ -86,8 +86,7 @@ it to storage and the screen. `validateExportData` (`validation/`) is the only g
   prerequisite matching no pattern, a malformed video reference, transcript or `generated` field,
   a rhythm that does not match its counts, an unknown dance.
 
-What it returns is normalised (optional fields filled, references resolvable); nothing downstream
-re-checks it.
+What it returns is normalised (fields filled, references resolvable): nothing rechecks it.
 
 **Problems are i18n keys, not English.** `errors` and `warnings` are `ImportMessage`s
 (`{ key, params?, context? }`, `validation/importMessages.ts`), rendered with
@@ -108,7 +107,7 @@ modals" in `src/pattern/list/AGENTS.md`.
 
 ## Export / import format
 
-Version `"3.14.0"`: `exportDataVersion` and `IPatternListExportData` in `types/IExportData.ts`:
+Version `"3.15.0"`: `exportDataVersion` and `IPatternListExportData` in `types/IExportData.ts`:
 
 ```ts
 { version, exportDate, includesVideos, includesTranscripts?, patternLists: PatternListWithPatterns[], videos: { [localPath]: base64 } }
@@ -165,6 +164,7 @@ Version history (what each minor added):
   is dropped with a warning; a bad variant, counts or note quietly.
 - **3.14** `ISequence.video` (handled as a figure's video) and a step's `at`; a bad mark is
   dropped quietly, and the marks go with the video (`withSequenceVideo`).
+- **3.15** `IPattern.alsoCalled`, `notes` (`src/pattern/notes/`, `mapNoteVideos`).
 
 ## Shared list context
 

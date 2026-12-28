@@ -40,7 +40,7 @@ works offline and stays on the phone unless the user shares it.
   in use asks where its figures go: another level or _No level_. The last level cannot go. An
   untouched list keeps the built-in names in the app's language.
 - A list's **tags** are listed in its settings (editing only), by name, each with how many
-  figures carry it; folded, the section says how many tags there are. Tags are one tag whatever
+  figures carry it (a note's tags count for its figure); folded, the section says how many tags there are. Tags are one tag whatever
   their case ("Basic" and "basic"). A tag can be **renamed**; renaming it to another tag's name
   asks first, then **merges** the two, and a figure that had both keeps the tag once. Changing
   only the case renames without asking. **Deleting** a tag asks first, naming how many figures
@@ -59,7 +59,8 @@ works offline and stays on the phone unless the user shares it.
 - **+** offers _New figure_, _From a video_ (picked from the gallery) and _Record a video_ (the
   system camera). A video seeds the new figure, and after saving the app offers to edit the video
   ([video tools](video-tools.md)).
-- A figure has a **name** (required: Save stays grey until there is one), a **type**, optional
+- A figure has a **name** (required: Save stays grey until there is one), other names it is
+  **also called** and **notes** ([figure-notes.md](figure-notes.md)), a **type**, optional
   **level** (one of the list's levels; tapping the chosen level again clears it),
   **counts**, an optional **rhythm**, a **description**, **tags**, **prerequisites**, up to 10
   **videos** and **modifiers**.
@@ -70,11 +71,15 @@ works offline and stays on the phone unless the user shares it.
   picked.
 - Save and Cancel stay pinned below the form while it scrolls.
 - **Videos** are local files (copied into the app's storage, so the system cannot clear them) or
-  links with an optional start time. Thumbnails show in the form and in the details.
+  links with an optional start time. A YouTube link can also have an end time, so it plays only
+  one figure inside a long class video ([#145](https://github.com/OliverHenrichs/dpm/issues/145)).
+  The end must come after the start. Thumbnails show in the form and in the details.
 - A row shows the figure's type, level and number of videos. Tapping it expands the details:
-  description, videos, prerequisites, what it builds into, tags and modifiers.
-- **Compact list** (a setting) puts each figure on one line, its type a coloured dot.
-- **Deleting a figure** asks first and removes it from every other figure's prerequisites. If
+  description, videos, notes, prerequisites, what it builds into, tags and modifiers.
+- **Compact list** (a setting) puts each figure on one line, its type a coloured dot. Modifiers,
+  sequences and the _Lists_ screen go to one line too: a modifier's badges and a sequence's
+  totals sit beside the name.
+- **Deleting a figure** asks first (saying how many notes go with it) and removes it from every other figure's prerequisites. If
   sequences use it, the question names them, and its steps there become free steps.
 - The List tab's other segments are **Modifiers** (below) and **Sequences**, named runs of the
   list's figures in dancing order ([sequences](sequences.md)).
@@ -145,6 +150,7 @@ works offline and stays on the phone unless the user shares it.
 | A variant's rhythm matches its own counts; no counts means the figure's   | `__tests__/unit/variantOverrides.test.ts`, `VariantOverrides.test.tsx`        |
 | Import and suggestions keep a variant's values only when they are valid   | `__tests__/unit/ExportImportRoundTrip.test.ts`, `suggestions.test.ts`         |
 | S/Q counts in quicks, never mixes with numbers, takes no `&`              | `__tests__/unit/rhythm.test.ts`, `VariantOverrides.test.tsx`                  |
+| A link's end time comes after its start; import drops one that doesn't    | `__tests__/unit/videoClip.test.ts`, `validateExportData.test.ts`              |
 | Every mutation is refused on a read-only list                             | `__tests__/components/usePatternCrud.test.ts`                                 |
 | A refused save keeps the form as the user left it                         | `__tests__/components/PatternListManager.test.tsx`                            |
 | Removing a type moves its figures first                                   | `__tests__/unit/typeMoves.test.ts`                                            |

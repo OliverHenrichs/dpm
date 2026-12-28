@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { IPattern } from "@/src/pattern/types/IPatternList";
+import { allTagsOf, textMatch } from "@/src/pattern/notes/notes";
 import { PatternFilter } from "@/src/pattern/filter/components/PatternFilterBottomSheet";
 
 /**
@@ -11,11 +12,8 @@ import { PatternFilter } from "@/src/pattern/filter/components/PatternFilterBott
 export function usePatternFilter(patterns: IPattern[], filter: PatternFilter) {
   const filteredPatterns = useMemo(() => {
     return patterns.filter((pattern) => {
-      // Name filter
-      if (
-        filter.name &&
-        !pattern.name.toLowerCase().includes(filter.name.toLowerCase())
-      ) {
+      // Name or text: the name, another name the figure is called, or a note's text.
+      if (filter.name && !textMatch(pattern, filter.name)) {
         return false;
       }
 
@@ -43,8 +41,10 @@ export function usePatternFilter(patterns: IPattern[], filter: PatternFilter) {
 
       // Tags filter - pattern must have ALL selected tags
       if (filter.tags.length > 0) {
+        // A tag one of the figure's notes carries counts as the figure's.
+        const tags = allTagsOf(pattern);
         const hasAllTags = filter.tags.every((tag) =>
-          pattern.tags.some(
+          tags.some(
             (patternTag) => patternTag.toLowerCase() === tag.toLowerCase(),
           ),
         );

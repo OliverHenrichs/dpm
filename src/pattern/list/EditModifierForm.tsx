@@ -78,12 +78,7 @@ const EditModifierForm: React.FC<EditModifierFormProps> = ({
     }
   };
 
-  const handleAddUrlVideo = (url: string, startTime?: number) => {
-    const newRef: IVideoReference = {
-      type: "url",
-      value: url,
-      ...(startTime !== undefined && { startTime }),
-    };
+  const handleAddUrlVideo = (newRef: IVideoReference) => {
     setModifier((prev) => ({
       ...prev,
       videoRefs: [...(prev.videoRefs ?? []), newRef],

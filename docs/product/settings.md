@@ -12,7 +12,8 @@ list, so deleting every list keeps them.
 - **Style**: _After Hours_ (the default; warm and roomy, for practising and socials) or
   _Clipboard_ (dense and structured, for running a course). Each has a light and a dark theme
   and its own typefaces.
-- **Compact list**: each figure on one line, its type a coloured dot.
+- **Compact list**: every row on one line, with less space between rows, in each list: figures,
+  modifiers, sequences and the _Lists_ screen. A figure's type becomes a coloured dot.
 - **App icon**: indigo (the default), amber or coral, independent of the style. Changing it
   closes the app. Offered only where the phone supports alternate icons.
 

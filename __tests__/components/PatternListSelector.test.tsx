@@ -54,6 +54,15 @@ async function renderSelector(lists: IPatternList[] = []) {
 }
 
 describe("PatternListSelector", () => {
+  it("puts each list on one line in compact mode", async () => {
+    seedAsyncStorage({ "@compactList": "true" });
+    await renderSelector([createTestPatternList({ name: "Salsa" })]);
+
+    await waitFor(() =>
+      expect(screen.getByText("Salsa")).toHaveProp("numberOfLines", 1),
+    );
+  });
+
   describe("empty state", () => {
     it("invites the user to create their first list", async () => {
       await renderSelector([]);

@@ -198,12 +198,46 @@ export interface IPattern {
    * Patterns added before it was kept have none. Never published.
    */
   createdAt?: number;
+  /**
+   * Other names for the figure (names differ by teacher), read by the name filter
+   * (`src/pattern/notes/`). Absent rather than empty; at most `MAX_ALSO_CALLED`.
+   */
+  alsoCalled?: string[];
+  /**
+   * What was learned about the figure that has no name of its own, oldest first
+   * (`src/pattern/notes/`). Absent rather than empty; at most `MAX_NOTES`.
+   */
+  notes?: IFigureNote[];
+}
+
+/**
+ * Something learned about a figure, saved without a name: a clip and/or a line (#186). It has
+ * text or a video, or it is not kept.
+ */
+export interface IFigureNote {
+  id: string; // UUID
+  /** At most `MAX_NOTE_TEXT` characters. Absent rather than empty. */
+  text?: string;
+  /** At most `MAX_NOTE_VIDEOS`. */
+  videoRefs: IVideoReference[];
+  /** Where in the figure, as a modifier's position. Absent = not said. */
+  position?: ModifierPosition;
+  /** The list's tags. Absent rather than empty. */
+  tags?: string[];
+  /** Epoch milliseconds when the note was added. */
+  createdAt?: number;
 }
 
 export interface IVideoReference {
   type: "url" | "local";
   value: string; // URL or local file path
   startTime?: number; // Optional start time in seconds (URL-type videos only)
+  /**
+   * Optional end time in seconds, after `startTime` (#145): plays only that part of a long
+   * video, such as one figure in a class recording. YouTube links only, whose player stops
+   * there; other players ignore it.
+   */
+  endTime?: number;
   /** Set on a video the app made from another — e.g. anonymized silhouettes (L3). */
   generated?: IGeneratedVideo;
   /**

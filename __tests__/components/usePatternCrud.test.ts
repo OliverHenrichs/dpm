@@ -918,4 +918,211 @@ describe("usePatternCrud", () => {
       expect(ok).toBe(false);
     });
   });
+
+  describe("figure notes", () => {
+    const note = (id: string, text?: string) => ({
+      id,
+      ...(text !== undefined && { text }),
+      videoRefs: [],
+    });
+
+    it("adds a cleaned note with a date, and keeps that date on an edit", async () => {
+      const { result, list } = await mountCrud([pattern(1)]);
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.saveNote(1, {
+          ...note("n1", "  Lean back  "),
+          tags: [" Course 3 ", "course 3"],
+        });
+      });
+      expect(ok).toBe(true);
+      let [stored] = await storedPatterns(list.id);
+      expect(stored.notes).toHaveLength(1);
+      expect(stored.notes![0]).toMatchObject({
+        id: "n1",
+        text: "Lean back",
+        tags: ["Course 3"],
+      });
+      const createdAt = stored.notes![0].createdAt;
+      expect(typeof createdAt).toBe("number");
+
+      await act(async () => {
+        ok = await result.current.saveNote(1, {
+          ...note("n1", "Lean back into a ride"),
+          createdAt: 1,
+        });
+      });
+      expect(ok).toBe(true);
+      [stored] = await storedPatterns(list.id);
+      expect(stored.notes).toHaveLength(1);
+      expect(stored.notes![0].text).toBe("Lean back into a ride");
+      expect(stored.notes![0].createdAt).toBe(createdAt);
+    });
+
+    it("refuses an empty note, an unknown figure and a read-only list", async () => {
+      const { result } = await mountCrud([pattern(1)]);
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.saveNote(1, note("n1", "   "));
+      });
+      expect(ok).toBe(false);
+      await act(async () => {
+        ok = await result.current.saveNote(99, note("n1", "Text"));
+      });
+      expect(ok).toBe(false);
+
+      const readonly = await mountCrud([pattern(1)], { readonly: true });
+      await act(async () => {
+        ok = await readonly.result.current.saveNote(1, note("n1", "Text"));
+      });
+      expect(ok).toBe(false);
+    });
+
+    it("deletes a note, and the key with the last one", async () => {
+      const { result, list } = await mountCrud([
+        pattern(1, { notes: [note("a", "A"), note("b", "B")] }),
+      ]);
+
+      await act(async () => {
+        await result.current.deleteNote(1, "a");
+      });
+      let [stored] = await storedPatterns(list.id);
+      expect(stored.notes!.map((n) => n.id)).toEqual(["b"]);
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.deleteNote(1, "missing");
+      });
+      expect(ok).toBe(false);
+
+      await act(async () => {
+        await result.current.deleteNote(1, "b");
+      });
+      [stored] = await storedPatterns(list.id);
+      expect("notes" in stored).toBe(false);
+    });
+  });
+
+  describe("turning a note into a modifier or a figure", () => {
+    const ride = {
+      id: "n",
+      text: "Lean back into a ride",
+      videoRefs: [{ type: "url" as const, value: "https://youtu.be/a" }],
+    };
+
+    it("makes a new attached modifier with the note as this figure's variant", async () => {
+      const { result, list } = await mountCrud([pattern(1, { notes: [ride] })]);
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.noteToModifier(1, "n", {
+          name: " with a Ride ",
+          position: "amends",
+        });
+      });
+
+      expect(ok).toBe(true);
+      const [modifierDef] = (await storedList(list.id)).modifiers;
+      expect(modifierDef).toMatchObject({
+        name: "with a Ride",
+        position: "amends",
+        universal: false,
+      });
+      const [stored] = await storedPatterns(list.id);
+      expect("notes" in stored).toBe(false);
+      expect(stored.modifierRefs).toEqual([
+        {
+          modifierId: modifierDef.id,
+          videoRefs: ride.videoRefs,
+          overrides: { description: "Lean back into a ride" },
+        },
+      ]);
+    });
+
+    it("uses the list's attached modifier of that name, and refuses a universal one", async () => {
+      const existing = modifier("with a Ride");
+      const universal = { ...modifier("with Hesitation"), universal: true };
+      const { result, list } = await mountCrud(
+        [pattern(1, { notes: [ride, { ...ride, id: "m" }] })],
+        { modifiers: [existing, universal] },
+      );
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.noteToModifier(1, "m", {
+          modifierId: universal.id,
+        });
+      });
+      expect(ok).toBe(false);
+
+      await act(async () => {
+        ok = await result.current.noteToModifier(1, "n", {
+          name: "WITH A RIDE",
+          position: "prefix",
+        });
+      });
+      expect(ok).toBe(true);
+      expect((await storedList(list.id)).modifiers).toHaveLength(2);
+      const [stored] = await storedPatterns(list.id);
+      expect(stored.modifierRefs.map((r) => r.modifierId)).toEqual([
+        existing.id,
+      ]);
+      expect(stored.notes!.map((n) => n.id)).toEqual(["m"]);
+    });
+
+    it("keeps the note when the variant would pass the video limit", async () => {
+      const existing = modifier();
+      const full = Array.from({ length: 10 }, (_, i) => ({
+        type: "url" as const,
+        value: `https://youtu.be/${i}`,
+      }));
+      const { result, list } = await mountCrud(
+        [
+          pattern(1, {
+            notes: [ride],
+            modifierRefs: [{ modifierId: existing.id, videoRefs: full }],
+          }),
+        ],
+        { modifiers: [existing] },
+      );
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.noteToModifier(1, "n", {
+          modifierId: existing.id,
+        });
+      });
+      expect(ok).toBe(false);
+      const [stored] = await storedPatterns(list.id);
+      expect(stored.notes).toHaveLength(1);
+      expect(stored.modifierRefs[0].videoRefs).toHaveLength(10);
+    });
+
+    it("adds the new figure and removes the note in one save", async () => {
+      const { result, list } = await mountCrud([pattern(1, { notes: [ride] })]);
+
+      let ok: boolean | undefined;
+      await act(async () => {
+        ok = await result.current.noteToFigure(1, "n", {
+          ...pattern(0, { name: "   " }),
+          prerequisites: [1],
+        });
+      });
+      expect(ok).toBe(false);
+      expect((await storedPatterns(list.id))[0].notes).toHaveLength(1);
+
+      await act(async () => {
+        ok = await result.current.noteToFigure(1, "n", {
+          ...pattern(0, { name: "Ride" }),
+          prerequisites: [1],
+        });
+      });
+      expect(ok).toBe(true);
+      const stored = await storedPatterns(list.id);
+      expect(stored.map((p) => p.name)).toEqual(["P1", "Ride"]);
+      expect("notes" in stored[0]).toBe(false);
+      expect(stored[1]).toMatchObject({ id: 2, prerequisites: [1] });
+    });
+  });
 });

@@ -217,6 +217,9 @@ const variantDescriptionText = (
 const startText = (t: TFunction, seconds: number | null | undefined) =>
   seconds == null ? t("suggestionEditFromStart") : formatTime(seconds);
 
+const endText = (t: TFunction, seconds: number | null | undefined) =>
+  seconds == null ? t("suggestionEditToEnd") : formatTime(seconds);
+
 /** What a change line says: what changes, and the detail under it. */
 function describe(
   line: ChangeLine,
@@ -366,6 +369,19 @@ function describe(
           .join(" · "),
         detail: line.url,
       };
+    case "videoEnd":
+      return {
+        title: [
+          t("suggestionEditVideoEnd", {
+            from: endText(t, line.from),
+            to: endText(t, line.to),
+          }),
+          modifierName(line.modifierId),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        detail: line.url,
+      };
   }
 }
 
@@ -392,6 +408,8 @@ function describeNow(
           : variantDescriptionText(t, line.now);
     case "videoStart":
       return startText(t, line.now);
+    case "videoEnd":
+      return endText(t, line.now);
     default:
       return "";
   }

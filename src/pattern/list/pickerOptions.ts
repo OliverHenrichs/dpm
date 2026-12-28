@@ -1,4 +1,5 @@
 import { IPattern } from "@/src/pattern/types/IPatternList";
+import { allTagsOf } from "@/src/pattern/notes/notes";
 import { fuzzyFilter } from "@/src/common/utils/fuzzyMatch";
 
 /*
@@ -43,7 +44,7 @@ export function tagOptions(
   const usage = new Map<string, { tag: string; count: number }>();
   for (const pattern of patterns) {
     if (pattern.id === editingId) continue;
-    for (const tag of pattern.tags) {
+    for (const tag of allTagsOf(pattern)) {
       const key = tag.toLowerCase();
       const entry = usage.get(key);
       if (entry) entry.count++;

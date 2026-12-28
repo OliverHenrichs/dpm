@@ -1,4 +1,5 @@
 import { IPatternList, IPattern } from "@/src/pattern/types/IPatternList";
+import { allTagsOf } from "@/src/pattern/notes/notes";
 import { glossaryTerms } from "@/src/transcribe/glossary";
 
 /**
@@ -51,7 +52,7 @@ export function vocabularyTerms(
     ...(list.dance ? glossaryTerms(list.dance, focus.language) : []),
     ...list.patternTypes.map((t) => t.slug),
     ...modifiers.map((m) => m.name),
-    ...patterns.flatMap((p) => p.tags),
+    ...patterns.flatMap(allTagsOf),
   ]);
 }
 
