@@ -17,6 +17,8 @@ import { useActiveListLevels } from "@/src/pattern/data/components/ActivePattern
 import { levelName } from "@/src/pattern/types/PatternLevel";
 import { prefersDarkText } from "@/src/common/theme/contrast";
 import { textMatch } from "@/src/pattern/notes/notes";
+import type { OpenNoteRequest } from "@/src/pattern/notes/FigureNotes";
+import { notesLeadingInto } from "@/src/pattern/notes/leads";
 
 interface PatternListItemProps {
   pattern: IPattern;
@@ -39,6 +41,9 @@ interface PatternListItemProps {
   sequences?: ISequence[];
   /** Opens a sequence from the figure's "In: …". */
   onOpenSequence?: (id: string) => void;
+  /** Opens another figure, and maybe one of its notes (`PatternDetails`). */
+  onOpenPattern?: (patternId: number, noteId?: string) => void;
+  openNote?: OpenNoteRequest;
   /**
    * The name filter's text. A row it matches only through another name or a note says which,
    * on a line of its own.
@@ -60,10 +65,17 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
   onDelete,
   sequences,
   onOpenSequence,
+  onOpenPattern,
+  openNote,
   textQuery,
 }) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  // Notes elsewhere that lead into it: they stop leading here when it goes.
+  const leadingIn = notesLeadingInto(
+    allPatterns.filter((p) => p.id !== pattern.id),
+    pattern.id,
+  );
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const usedIn = sequencesUsing(sequences, pattern.id);
 
@@ -212,6 +224,8 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
             modifiers={modifiers}
             sequences={sequences}
             onOpenSequence={onOpenSequence}
+            onOpenPattern={onOpenPattern}
+            openNote={openNote}
           />
         </Animated.View>
       )}
@@ -227,6 +241,9 @@ const PatternListItem: React.FC<PatternListItemProps> = ({
             : t("deletePatternConfirm", { name: pattern.name })) +
           (pattern.notes?.length
             ? " " + t("deletePatternNotes", { count: pattern.notes.length })
+            : "") +
+          (leadingIn > 0
+            ? " " + t("deletePatternLeads", { count: leadingIn })
             : "")
         }
         closeLabel={t("cancel")}

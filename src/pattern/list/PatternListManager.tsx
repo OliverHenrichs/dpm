@@ -66,6 +66,7 @@ import SequenceModal, {
   OpenSequence,
 } from "@/src/pattern/sequences/SequenceModal";
 import { newSequenceId } from "@/src/pattern/sequences/sequences";
+import type { OpenNoteRequest } from "@/src/pattern/notes/FigureNotes";
 
 const PatternListManager = () => {
   const { t } = useTranslation();
@@ -133,6 +134,20 @@ const PatternListManager = () => {
   // A pattern to scroll to — set when a job line in the banner is tapped. `at` makes tapping
   // the same line twice scroll again.
   const [reveal, setReveal] = useState<{ id: number; at: number }>();
+  // A note to open on the selected figure, after a _Ways in_ line was tapped.
+  const [openNote, setOpenNote] = useState<OpenNoteRequest>();
+  // A figure a note leads into, or (with a note) one a _Ways in_ line comes from: selected and
+  // scrolled to, as a job line does.
+  const openPatternById = useCallback(
+    (id: number, noteId?: string) => {
+      const pattern = patterns.find((p) => p.id === id);
+      if (!pattern) return;
+      setSelectedPattern(pattern);
+      setReveal({ id, at: Date.now() });
+      setOpenNote(noteId ? { noteId, at: Date.now() } : undefined);
+    },
+    [patterns],
+  );
   const [anonymizeTarget, setAnonymizeTarget] =
     useState<AnonymizeTarget | null>(null);
   // Pattern suggestions (src/pattern/suggestions/): a subscriber sends them, the publisher
@@ -500,7 +515,10 @@ const PatternListManager = () => {
                 isReadonly ? undefined : () => openListSettings(true)
               }
               onEditList={editList}
-              onSelect={(p) => setSelectedPattern(p as IPattern | undefined)}
+              onSelect={(p) => {
+                setSelectedPattern(p as IPattern | undefined);
+                setOpenNote(undefined);
+              }}
               onDelete={handleDeletePattern}
               onAdd={() => setIsAddingNew(!isAddingNew)}
               onAddFromVideo={handleAddFromVideo}
@@ -512,6 +530,8 @@ const PatternListManager = () => {
               selectedPattern={selectedPattern}
               sequences={sequences}
               onOpenSequence={openSequenceById}
+              onOpenPattern={openPatternById}
+              openNote={openNote}
             />
           ) : activeTab === "sequences" ? (
             <SequenceList

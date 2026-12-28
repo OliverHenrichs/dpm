@@ -105,6 +105,8 @@ function renderNoteForm(note: IFigureNote) {
     <NoteForm
       pattern={pattern}
       patterns={[pattern]}
+      patternTypes={[]}
+      modifiers={[]}
       note={note}
       onSave={onSave}
       onCancel={jest.fn()}

@@ -18,15 +18,29 @@ import { PatternFormModal } from "@/src/pattern/list/EditPatternModal";
 import EditPatternForm from "@/src/pattern/list/EditPatternForm";
 import { usePatternCrud } from "@/src/pattern/list/hooks/usePatternCrud";
 import { modifierPositionKey } from "@/src/pattern/list/modifierView";
-import { IFigureNote, IPattern } from "@/src/pattern/types/IPatternList";
+import {
+  IFigureNote,
+  IModifier,
+  IPattern,
+} from "@/src/pattern/types/IPatternList";
 import { useNoteThumbnail } from "./useNoteThumbnail";
 import NoteForm from "./NoteForm";
 import NoteToModifier from "./NoteToModifier";
 import { figureFromNote, NoteModifierTarget } from "./convertNote";
 import { MAX_NOTES } from "./notes";
+import { hasLeads, optionLabel, targetLabel } from "./leads";
+
+/** A note to open on mount or when `at` changes: one a _Ways in_ line was tapped for. */
+export interface OpenNoteRequest {
+  noteId: string;
+  at: number;
+}
 
 interface FigureNotesProps {
   pattern: IPattern;
+  /** Opens another figure's details, and there one of its notes (`noteId`). */
+  onOpenPattern?: (patternId: number, noteId?: string) => void;
+  openNote?: OpenNoteRequest;
 }
 
 /**
@@ -34,7 +48,11 @@ interface FigureNotesProps {
  * notes newest first. Tapping one opens it; on a list the user may edit, it can be edited and
  * deleted there. Mutations go through `usePatternCrud`.
  */
-const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
+const FigureNotes: React.FC<FigureNotesProps> = ({
+  pattern,
+  onOpenPattern,
+  openNote,
+}) => {
   const { t } = useTranslation();
   const {
     activeList,
@@ -63,6 +81,17 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
     note: IFigureNote;
   } | null>(null);
   const open = notes.find((note) => note.id === openId);
+  // Only a new request opens it, not every render with one set (state adjusted while
+  // rendering, as React advises over an effect).
+  const [seenRequest, setSeenRequest] = useState<OpenNoteRequest>();
+  if (openNote && openNote !== seenRequest) {
+    setSeenRequest(openNote);
+    setOpenId(openNote.noteId);
+  }
+  // Where a note leads, when converting would drop it: asked first (Oliver, 2026-12-27).
+  const [warnLeads, setWarnLeads] = useState<"modifier" | "figure" | null>(
+    null,
+  );
 
   if (notes.length === 0 && !editable) return null;
 
@@ -72,7 +101,11 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
     return saved;
   };
 
-  const convert = (to: "modifier" | "figure") => {
+  const convert = (to: "modifier" | "figure", warned = false) => {
+    if (open && hasLeads(open) && !warned) {
+      setWarnLeads(to);
+      return;
+    }
     if (open) setConverting({ to, note: open });
     setOpenId(null);
   };
@@ -122,6 +155,8 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
             <NoteRow
               key={note.id}
               note={note}
+              patterns={patterns}
+              modifiers={modifiers}
               onPress={() => setOpenId(note.id)}
             />
           ))
@@ -145,6 +180,19 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
                 )}
                 {!!open.text && <Text style={styles.text}>{open.text}</Text>}
                 <NoteMeta note={open} />
+                <NoteLeads
+                  note={open}
+                  patterns={patterns}
+                  modifiers={modifiers}
+                  onOpenPattern={
+                    onOpenPattern
+                      ? (id) => {
+                          setOpenId(null);
+                          onOpenPattern(id);
+                        }
+                      : undefined
+                  }
+                />
               </RevealScrollView>
             )}
             {editable && (
@@ -194,6 +242,19 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
           </View>
         </ModalOverlay>
         <AppDialog
+          visible={warnLeads !== null}
+          title={t(warnLeads === "figure" ? "noteToFigure" : "noteToModifier")}
+          message={t("noteConvertDropsLeads")}
+          closeLabel={t("cancel")}
+          onClose={() => setWarnLeads(null)}
+          confirmLabel={t("noteConvertContinue")}
+          onConfirm={() => {
+            const to = warnLeads;
+            setWarnLeads(null);
+            if (to) convert(to, true);
+          }}
+        />
+        <AppDialog
           visible={confirmDelete}
           title={t("noteDeleteTitle")}
           message={t("noteDeleteMessage")}
@@ -219,6 +280,8 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
             key={editing?.id ?? "new"}
             pattern={pattern}
             patterns={patterns}
+            patternTypes={patternTypes}
+            modifiers={modifiers}
             note={editing ?? undefined}
             onSave={handleSave}
             onCancel={() => setEditing(undefined)}
@@ -275,11 +338,16 @@ const FigureNotes: React.FC<FigureNotesProps> = ({ pattern }) => {
   );
 };
 
-/** One note in the list: its first video's still, three lines of text, then where and when. */
-const NoteRow: React.FC<{ note: IFigureNote; onPress: () => void }> = ({
-  note,
-  onPress,
-}) => {
+/**
+ * One note in the list: its first video's still, three lines of text, then where it sits and
+ * leads ("During → Ride A, Ride B · One-Foot Spin"), and when.
+ */
+const NoteRow: React.FC<{
+  note: IFigureNote;
+  patterns: IPattern[];
+  modifiers: IModifier[];
+  onPress: () => void;
+}> = ({ note, patterns, modifiers, onPress }) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
   const thumbnail = useNoteThumbnail(note.videoRefs[0]);
@@ -308,20 +376,49 @@ const NoteRow: React.FC<{ note: IFigureNote; onPress: () => void }> = ({
         <Text style={styles.rowText} numberOfLines={3}>
           {note.text ?? t("noteVideoOnly")}
         </Text>
-        <NoteMeta note={note} compact />
+        <NoteMeta
+          note={note}
+          compact
+          leads={leadsLine(note, patterns, modifiers, t)}
+        />
       </View>
     </Tappable>
   );
 };
 
-/** Where in the figure, when it was added, how many videos, and (not compact) its tags. */
-const NoteMeta: React.FC<{ note: IFigureNote; compact?: boolean }> = ({
-  note,
-  compact,
-}) => {
-  const { t, i18n } = useTranslation();
+/**
+ * "→ Ride A, Ride B · One-Foot Spin · carries on": where the note leads, on its row. Undefined
+ * when it says nothing about that.
+ */
+function leadsLine(
+  note: IFigureNote,
+  patterns: IPattern[],
+  modifiers: IModifier[],
+  t: (key: string) => string,
+): string | undefined {
+  if (!hasLeads(note)) return undefined;
   const parts = [
-    note.position && t(modifierPositionKey(note.position)),
+    ...(note.leadsInto ?? []).map((o) => optionLabel(o, patterns, modifiers)),
+    note.carriesOn && t("noteCarriesOnShort"),
+  ].filter(Boolean);
+  return `→ ${parts.join(" · ")}`;
+}
+
+/**
+ * Where in the figure (and, given, where it leads), when it was added, how many videos, and
+ * (not compact) its tags.
+ */
+const NoteMeta: React.FC<{
+  note: IFigureNote;
+  compact?: boolean;
+  leads?: string;
+}> = ({ note, compact, leads }) => {
+  const { t, i18n } = useTranslation();
+  const where = [note.position && t(modifierPositionKey(note.position)), leads]
+    .filter(Boolean)
+    .join(" ");
+  const parts = [
+    where,
     note.createdAt &&
       new Date(note.createdAt).toLocaleDateString(i18n.language, {
         day: "numeric",
@@ -347,7 +444,64 @@ const NoteMeta: React.FC<{ note: IFigureNote; compact?: boolean }> = ({
   );
 };
 
+/**
+ * _Leads into_ in the open note: each option's figures, each opening its figure, and its line;
+ * then _Carries on_ when chosen.
+ */
+const NoteLeads: React.FC<{
+  note: IFigureNote;
+  patterns: IPattern[];
+  modifiers: IModifier[];
+  onOpenPattern?: (patternId: number) => void;
+}> = ({ note, patterns, modifiers, onOpenPattern }) => {
+  const { t } = useTranslation();
+  if (!hasLeads(note)) return null;
+  return (
+    <View style={styles.leads} testID="note-leads-view">
+      <Text style={styles.label}>{t("noteLeadsIntoShort")}</Text>
+      {(note.leadsInto ?? []).map((option) => (
+        <View key={option.id} style={styles.leadOption}>
+          <View style={styles.leadTargets}>
+            {option.targets.map((target, i) => {
+              const label = targetLabel(target, patterns, modifiers);
+              if (!label) return null;
+              return onOpenPattern ? (
+                <Tappable
+                  key={i}
+                  onPress={() => onOpenPattern(target.patternId)}
+                  accessibilityRole="link"
+                  accessibilityLabel={label}
+                  accessibilityHint={t("noteLeadsOpenHint")}
+                  hitSlop={4}
+                >
+                  <Text style={styles.link}>{label}</Text>
+                </Tappable>
+              ) : (
+                <Text key={i} style={styles.leadText}>
+                  {label}
+                </Text>
+              );
+            })}
+          </View>
+          {!!option.text && <Text style={styles.meta}>{option.text}</Text>}
+        </View>
+      ))}
+      {note.carriesOn && (
+        <Text style={styles.leadText}>{t("noteCarriesOn")}</Text>
+      )}
+    </View>
+  );
+};
+
 const styles = StyleSheet.create((theme) => ({
+  leads: { gap: theme.space.xs, marginTop: theme.space.sm },
+  leadOption: { gap: theme.space.xxs },
+  leadTargets: {
+    ...getCommonRow(),
+    flexWrap: "wrap",
+    columnGap: theme.space.sm,
+  },
+  leadText: { ...theme.typography.body, color: theme.colors.text },
   section: { marginVertical: theme.space.sm, gap: theme.space.xs },
   header: {
     ...getCommonRow(),

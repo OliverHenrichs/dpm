@@ -11,6 +11,7 @@ import {
 import { PatternType } from "@/src/pattern/types/PatternType";
 import { useTranslation } from "react-i18next";
 import PatternDetails from "@/src/pattern/graph/PatternDetails";
+import type { OpenNoteRequest } from "@/src/pattern/notes/FigureNotes";
 
 interface PatternDetailsModalProps {
   visible: boolean;
@@ -29,6 +30,9 @@ interface PatternDetailsModalProps {
   /** The list's sequences, for "In: …"; each opens through `onOpenSequence`. */
   sequences?: ISequence[];
   onOpenSequence?: (id: string) => void;
+  /** Opens another figure here, and maybe one of its notes (`PatternDetails`). */
+  onOpenPattern?: (patternId: number, noteId?: string) => void;
+  openNote?: OpenNoteRequest;
 }
 
 const PatternDetailsModal: React.FC<PatternDetailsModalProps> = ({
@@ -42,6 +46,8 @@ const PatternDetailsModal: React.FC<PatternDetailsModalProps> = ({
   onSuggestEdit,
   sequences,
   onOpenSequence,
+  onOpenPattern,
+  openNote,
 }) => {
   const { t } = useTranslation();
 
@@ -103,6 +109,8 @@ const PatternDetailsModal: React.FC<PatternDetailsModalProps> = ({
                 showTopSeparator={false}
                 sequences={sequences}
                 onOpenSequence={onOpenSequence}
+                onOpenPattern={onOpenPattern}
+                openNote={openNote}
               />
             )}
           </ScrollView>

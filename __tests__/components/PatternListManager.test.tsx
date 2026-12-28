@@ -673,6 +673,39 @@ describe("PatternListManager", () => {
     });
   });
 
+  describe("where notes lead", () => {
+    const leading = () => [
+      pattern(1, "Slingshot", {
+        notes: [
+          {
+            id: "n",
+            text: "Rotate on the spot",
+            videoRefs: [],
+            leadsInto: [{ id: "o", targets: [{ patternId: 2 }] }],
+          },
+        ],
+      }),
+      pattern(2, "One-Foot Spin", { description: "Spin on one foot" }),
+    ];
+
+    it("opens a figure a note leads into from the open note", async () => {
+      await renderManager(leading());
+      fireEvent.press(screen.getByText("Slingshot"));
+      fireEvent.press(await screen.findByText("Rotate on the spot"));
+      await screen.findByText("On Slingshot");
+      fireEvent.press(screen.getByHintText("Opens the figure"));
+      expect(await screen.findByText("Spin on one foot")).toBeOnTheScreen();
+      expect(screen.getByText("Ways in · 1")).toBeOnTheScreen();
+    });
+
+    it("opens the note a Ways in line comes from, on its figure", async () => {
+      await renderManager(leading());
+      fireEvent.press(screen.getByText("One-Foot Spin"));
+      fireEvent.press(await screen.findByText("From Slingshot"));
+      expect(await screen.findByText("On Slingshot")).toBeOnTheScreen();
+    });
+  });
+
   describe("the modifier tab", () => {
     const openModifiers = () => fireEvent.press(screen.getByText(/Modifiers/));
 
