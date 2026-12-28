@@ -45,3 +45,30 @@ export function formatClip(startTime?: number, endTime?: number): string {
   const start = formatTime(startTime ?? 0);
   return endTime != null ? `${start}–${formatTime(endTime)}` : start;
 }
+
+/** The part of a video the user typed, or why it can't be used (a `t()` key). */
+export type ClipTimes =
+  | { startTime?: number; endTime?: number; error?: undefined }
+  | { error: "endTimeInvalid" | "endTimeBeforeStart" };
+
+/**
+ * Reads the start and end fields of a link (#145). A start that isn't a time is ignored, as it
+ * always was: the video plays from the beginning. An end is checked, since it would cut the
+ * video short. `withEnd` false ignores the end field.
+ */
+export function readClipTimes(
+  startText: string,
+  endText: string,
+  withEnd: boolean,
+): ClipTimes {
+  const startTime = parseTime(startText);
+  const endTime = withEnd ? parseTime(endText) : undefined;
+  if (withEnd && endText.trim() && endTime === undefined)
+    return { error: "endTimeInvalid" };
+  if (endTime !== undefined && endTime <= (startTime ?? 0))
+    return { error: "endTimeBeforeStart" };
+  return {
+    ...(startTime !== undefined && { startTime }),
+    ...(endTime !== undefined && { endTime }),
+  };
+}
